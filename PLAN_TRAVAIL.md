@@ -62,7 +62,7 @@ Organiser le mini-projet Spring Boot à deux avant le démarrage du développeme
 | ID | Tâche | Responsable | Dépendance / critère de fin |
 | --- | --- | --- | --- |
 | P0 | Créer le dépôt, le squelette Spring Boot et le README de lancement | Les deux | L'application démarre localement; conventions documentées |
-| P1 | Valider le modèle métier et les contrats d'intégration | Les deux | Entités, relations, statuts et opérations partagées approuvés |
+| P1 | Valider le modèle métier et les contrats d'intégration ([proposition](docs/CONTRAT_P1.md)) | Les deux | Slim et Mohamed approuvent/corrigent les cardinalités, statuts, règles métier et routes partagées avant la création des entités JPA |
 | S1 | CRUD étudiants, enseignants et entreprises | Slim | Opérations persistées et validées par des tests |
 | S2 | Affectation encadrant-étudiant et vue/statistiques des stages | Slim | Règles métier testées et données consultables |
 | S3 | Parcours MVC/Thymeleaf d'administration | Slim | Formulaires et navigation fonctionnels, erreurs affichées |

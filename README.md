@@ -53,6 +53,8 @@ Package racine: `tn.iit.stages`.
 
 Les contrôleurs gèrent le protocole et la validation d'entrée; les services portent les règles métier; les repositories assurent la persistance. Les noms de classes et méthodes sont en anglais, tandis que l'interface utilisateur est en français.
 
+Le modèle métier et les contrats partagés SSR/REST proposés pour validation sont décrits dans [docs/CONTRAT_P1.md](docs/CONTRAT_P1.md). Les entités JPA métier ne doivent être créées qu'après accord des deux membres sur ces contrats.
+
 ## Travail à deux et GitHub
 
 - Slim Sousou: parcours d'administration SSR, gestion des étudiants/enseignants/entreprises, affectations et consultation/statistiques.
