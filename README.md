@@ -1,0 +1,68 @@
+# Gestion des stages
+
+Application Spring Boot de gestion des stages et de leur suivi. Le projet prépare deux interfaces: SSR avec Spring MVC/Thymeleaf et CSR consommant une API REST.
+
+## Prérequis
+
+- Java 17 ou supérieur
+- Maven 3.6.3 ou supérieur
+
+Vérifier les versions réellement utilisées par Maven avec `mvn -version`.
+
+## Lancement local
+
+Depuis la racine du projet:
+
+```powershell
+mvn spring-boot:run
+```
+
+L'application utilise H2 en mode fichier par défaut. Elle est accessible à l'adresse <http://localhost:8080/>. L'API de vérification est disponible sur <http://localhost:8080/api/health> et la console H2 sur <http://localhost:8080/h2-console>.
+
+Pour exécuter les tests et construire le JAR:
+
+```powershell
+mvn test
+mvn package
+```
+
+## Base de données
+
+- Profil par défaut: H2 persistant dans `data/stages`; ce dossier est ignoré par Git.
+- Profil `docker`: PostgreSQL. Les variables `DB_URL`, `DB_USERNAME` et `DB_PASSWORD` peuvent remplacer les valeurs locales de développement.
+
+Le profil PostgreSQL est activé avec:
+
+```powershell
+mvn spring-boot:run "-Dspring-boot.run.profiles=docker"
+```
+
+Une instance PostgreSQL doit alors être démarrée et accessible via `DB_URL`.
+
+## Architecture et conventions
+
+Package racine: `tn.iit.stages`.
+
+- `web.mvc`: contrôleurs SSR et navigation Thymeleaf.
+- `web.rest`: endpoints REST et contrôleurs API.
+- `dto`: objets d'échange de l'API, sans exposer directement les entités JPA.
+- `service`: règles et cas d'usage métier.
+- `repository`: accès aux données Spring Data JPA.
+- `domain`: entités JPA et types métier.
+- `config`: configuration Spring partagée.
+
+Les contrôleurs gèrent le protocole et la validation d'entrée; les services portent les règles métier; les repositories assurent la persistance. Les noms de classes et méthodes sont en anglais, tandis que l'interface utilisateur est en français.
+
+## Travail à deux et GitHub
+
+- Slim Sousou: parcours d'administration SSR, gestion des étudiants/enseignants/entreprises, affectations et consultation/statistiques.
+- Mohamed Chebbi: parcours de suivi, API REST et interface CSR.
+- Les deux membres valident ensemble le modèle métier et les contrats partagés avant de développer les fonctionnalités.
+- Créer une branche par tâche (`feature/slim-...`, `feature/mohamed-...`), pousser la branche et ouvrir une Pull Request vers `main`. L'autre membre relit et vérifie les tests avant la fusion.
+
+Pour connecter le dépôt local à un dépôt GitHub créé par l'équipe:
+
+```powershell
+git remote add origin <URL_DU_DEPOT_GITHUB>
+git push -u origin main
+```
