@@ -5,6 +5,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.iit.stages.domain.Company;
 import tn.iit.stages.repository.CompanyRepository;
+import tn.iit.stages.repository.InternshipRepository;
+import tn.iit.stages.service.exception.ResourceInUseException;
 import tn.iit.stages.service.exception.ResourceNotFoundException;
 
 @Service
@@ -12,9 +14,11 @@ import tn.iit.stages.service.exception.ResourceNotFoundException;
 public class CompanyService {
 
 	private final CompanyRepository companyRepository;
+	private final InternshipRepository internshipRepository;
 
-	public CompanyService(CompanyRepository companyRepository) {
+	public CompanyService(CompanyRepository companyRepository, InternshipRepository internshipRepository) {
 		this.companyRepository = companyRepository;
+		this.internshipRepository = internshipRepository;
 	}
 
 	public List<Company> findAll() {
@@ -40,6 +44,9 @@ public class CompanyService {
 
 	@Transactional
 	public void delete(Long id) {
+		if (internshipRepository.existsByCompany_Id(id)) {
+			throw new ResourceInUseException("Company has associated internships");
+		}
 		companyRepository.delete(findById(id));
 	}
 }

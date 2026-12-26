@@ -4,8 +4,10 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.iit.stages.domain.Teacher;
+import tn.iit.stages.repository.InternshipRepository;
 import tn.iit.stages.repository.TeacherRepository;
 import tn.iit.stages.service.exception.DuplicateResourceException;
+import tn.iit.stages.service.exception.ResourceInUseException;
 import tn.iit.stages.service.exception.ResourceNotFoundException;
 
 @Service
@@ -13,9 +15,11 @@ import tn.iit.stages.service.exception.ResourceNotFoundException;
 public class TeacherService {
 
 	private final TeacherRepository teacherRepository;
+	private final InternshipRepository internshipRepository;
 
-	public TeacherService(TeacherRepository teacherRepository) {
+	public TeacherService(TeacherRepository teacherRepository, InternshipRepository internshipRepository) {
 		this.teacherRepository = teacherRepository;
+		this.internshipRepository = internshipRepository;
 	}
 
 	public List<Teacher> findAll() {
@@ -47,6 +51,9 @@ public class TeacherService {
 
 	@Transactional
 	public void delete(Long id) {
+		if (internshipRepository.existsByTeacher_Id(id)) {
+			throw new ResourceInUseException("Teacher is supervising internships");
+		}
 		teacherRepository.delete(findById(id));
 	}
 }
