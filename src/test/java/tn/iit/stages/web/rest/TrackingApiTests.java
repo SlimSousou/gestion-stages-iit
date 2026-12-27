@@ -70,6 +70,24 @@ class TrackingApiTests extends TrackingFixture {
 	}
 
 	@Test
+	void rejectsFractionalProgressBeforeRounding() throws Exception {
+		start();
+		send(student, "/progress-updates", "{\"description\":\"Test\",\"progressPercentage\":100.9}")
+				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.status").value(400));
+		mvc.perform(get(root() + "/progress-updates").header("X-Demo-Actor", profile(student)))
+				.andExpect(jsonPath("$").isEmpty());
+	}
+
+	@Test
+	void rejectsNumericStatuses() throws Exception {
+		mvc.perform(patch(root()).header("X-Demo-Actor", profile(teacher))
+				.contentType("application/json").content("{\"status\":1}"))
+				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.status").value(400));
+		mvc.perform(get(root()).header("X-Demo-Actor", profile(student)))
+				.andExpect(jsonPath("$.status").value("PLANNED"));
+	}
+
+	@Test
 	void errorsAndTransitions() throws Exception {
 		send(student, "/progress-updates", "{\"description\":\"Test\"}").andExpect(status().isConflict());
 		start();
