@@ -2,6 +2,8 @@
 
 Périmètre de référence de main à a5903ed après fusion de #14 par Slim. Correctif évalué séparément à e36f3bf (#16). Le [plan](../../PLAN_TRAVAIL.md), le [contrat proposé](../CONTRAT_P1.md) et la mission du binôme constituent la grille disponible. Aucun cahier des charges professoral distinct n’a été identifié dans le dépôt. La conformité aux exigences externes reste à confirmer.
 
+La PR #16 a ensuite été fusionnée dans 3bcc2fa et la PR #18 dans efef165. La [matrice de livraison](CONFORMITE.md) documente les résultats intégrés obtenus sur un clone neuf.
+
 ## Matrice de vérification
 
 | Objet | Preuve et comportement | Conclusion |
@@ -36,6 +38,7 @@ Les deux options Jackson affectent la désérialisation JSON commune. Elles n’
 | --- | --- | --- | --- |
 | a5903ed | 20/20 | Réussi | Réussi |
 | e36f3bf | 22/22 | Réussi | Réussi |
+| efef165, clone neuf | 22/22 | Réussi | Réussi |
 
 La construction de e36f3bf a également passé les 22 tests en Java 17. Les suites rejouées ne sont pas additionnées. Pour reproduire sur la révision choisie, exécuter depuis la racine les commandes PowerShell suivantes avec Chrome, Node.js et Docker Desktop disponibles.
 
