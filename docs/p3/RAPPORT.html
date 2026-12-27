@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8">
+<title>Gestion des stages • Rapport du binôme</title>
+<style>
+@page { size:A4; margin:0 }
+* { box-sizing:border-box }
+body { margin:0; background:#dbe4ec; color:#20364b; font:11.7pt/1.47 Georgia,serif }
+section { position:relative; width:210mm; height:297mm; margin:6mm auto; padding:17mm 19mm 18mm; background:white }
+header,footer { display:flex; justify-content:space-between; font: bold 9pt Arial,sans-serif; color:#17685f; letter-spacing:1px; text-transform:uppercase }
+header { padding-bottom:4mm; border-bottom:2px solid #1b786d }
+footer { position:absolute; bottom:12mm; left:19mm; right:19mm; padding-top:3mm; border-top:1px solid #bfd2d8 }
+h1,h2 { font-family:Arial,sans-serif; color:#123352 }
+h1 { font-size:25pt; line-height:1.08; letter-spacing:-.9px; margin:7mm 0 5mm }
+section:first-child h1 { font-size:42pt; margin-top:17mm }
+h2 { font-size:14pt; margin:5.2mm 0 2mm }
+p { margin:0 0 3mm }
+strong { display:block; color:#14695f; margin:0 0 5mm; font:italic 14pt/1.32 Georgia }
+aside { margin:3mm 0 4mm; color:#3d586d; font:10pt/1.42 Arial }
+div { border-top:1px solid #cadbdd; display:grid; grid-template-columns:32% auto; gap:4mm; padding:2.5mm 0; font:10.7pt/1.38 Arial }
+b { color:#11665f; overflow-wrap:anywhere }
+code { display:block; padding:1.2mm 3mm; background:#eef5f6; font-size:10pt }
+code + p { margin-top:3mm }
+svg { display:block; width:100%; max-height:151mm }
+@media print { body {background:white;print-color-adjust:exact} section {margin:0;break-after:page} section:last-child {break-after:auto} }
+</style>
+<body>
+<section>
+<header><span>Mini-projet Spring Boot</span><span>Gestion des stages</span></header>
+<h1>Gestion des stages</h1>
+<strong>De l’affectation d’un encadrant à la validation du rapport final</strong>
+<h2>Résumé</h2>
+<p>Un étudiant peut avoir déposé son rapport et déclaré 100 % d’avancement sans que son encadrant ait encore accepté le travail. Cette différence entre déclaration et validation guide la conception du projet. Le système conserve les déclarations dans un historique et confie la décision pédagogique à l’encadrant affecté au stage.</p>
+<p>L’application réunit une administration rendue par le serveur et un espace de suivi alimenté par une API REST. Un même stage relie les deux parcours. Nous vérifions ce lien en clôturant un stage dans le navigateur puis en retrouvant son statut dans l’administration après recréation des conteneurs.</p>
+<h2>Auteurs et contributions</h2>
+<div><b>Slim Sousou</b><span>Administration pédagogique, services partagés, Spring MVC et Thymeleaf.</span></div>
+<div><b>Mohamed Chebbi</b><span>Suivi, API REST, client JavaScript et vérification de la persistance sous Docker.</span></div>
+<h2>Repères de lecture</h2>
+<p>Les pages 2 à 6 exposent le besoin et le modèle. Les pages 7 à 12 suivent les requêtes et leurs contrôles. Les pages 13 à 17 décrivent le déploiement, les essais, la collaboration et les limites.</p>
+<aside>Brouillon commun du 27 décembre 2026 • Relecture des deux auteurs requise avant dépôt.</aside>
+<footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 01 sur 17</span></footer>
+</section>
+<section>
+<header><span>01  /  Cadrage</span><span>Gestion des stages</span></header>
+<h1>Quel événement termine un stage ?</h1>
+<strong>Une décision de clôture doit être explicable à partir du dossier de l’étudiant et des étapes effectivement approuvées.</strong>
+<h2>Problème étudié</h2>
+<p>Le dossier associe une personne, une entreprise et une période académique. L’administration désigne l’enseignant responsable. En cours de stage, les échanges ajoutent plusieurs types de traces. Un lien de livrable désigne une ressource externe. Une observation décrit le travail, tandis qu’une recommandation indique une action attendue. Confondre ces traces avec la décision finale rendrait la progression difficile à interpréter.</p>
+<h2>Question de conception</h2>
+<p>Comment permettre deux modes d’interaction tout en appliquant les mêmes règles de rattachement et de clôture ? Nous retenons une application unique, des transactions de service et des représentations adaptées à chaque interface. Le stage porte son état. Les étapes portent les décisions.</p>
+<h2>Méthode de vérification</h2>
+<div><b>1. Lire</b><span>Comparer le plan de travail et le contrat P1 aux services, contraintes de table et routes réellement présents.</span></div>
+<div><b>2. Exercer</b><span>Tester un cas nominal, des saisies invalides et des transitions interdites sur une base isolée.</span></div>
+<div><b>3. Recouper</b><span>Relire les décisions par REST puis vérifier le statut dans la page administrative après un redémarrage complet.</span></div>
+<h2>Périmètre documentaire</h2>
+<p>Le dépôt fournit PLAN_TRAVAIL.md, le README et les documents de conception et de test. Aucun énoncé professoral distinct ne figure dans la révision examinée. Le présent audit évalue donc les critères écrits dans ces documents. Le binôme devra comparer le dossier final à toute consigne externe avant la remise.</p>
+<footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 02 sur 17</span></footer>
+</section>
+<section>
+<header><span>02  /  Exigences</span><span>Gestion des stages</span></header>
+<h1>Trois acteurs autour du même dossier</h1>
+<strong>L’administration prépare le dossier. L’étudiant rend compte du travail. L’encadrant apprécie ce qui lui est soumis.</strong>
+<svg viewBox="0 0 700 438" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="15" fill="#153551">
+<defs>
+<marker id="arrow438" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+<path d="M0 0 L7 3 L0 6Z" fill="#22796e"/>
+</marker>
+</defs>
+<rect x="150" y="3" width="545" height="429" fill="#f2f6fa"/>
+<text x="423" y="28" text-anchor="middle" font-weight="bold">Gestion des stages</text>
+<circle cx="69" cy="57" r="10" fill="none" stroke="#22796e" stroke-width="2"/>
+<path d="M69 67L69 95" stroke="#22796e" stroke-width="1.7"  />
+<path d="M45 76L93 76" stroke="#22796e" stroke-width="1.7"  />
+<path d="M69 95L54 115" stroke="#22796e" stroke-width="1.7"  />
+<path d="M69 95L84 115" stroke="#22796e" stroke-width="1.7"  />
+<text x="69" y="135" text-anchor="middle" font-weight="bold">Administration</text>
+<path d="M94 76L205 67" stroke="#22796e" stroke-width="1.7"  />
+<ellipse cx="435" cy="67" rx="230" ry="23" fill="white" stroke="#22796e"/>
+<text x="435" y="72" text-anchor="middle" >Gérer les fiches et affecter un enseignant</text>
+<path d="M94 76L205 122" stroke="#22796e" stroke-width="1.7"  />
+<ellipse cx="435" cy="122" rx="230" ry="23" fill="white" stroke="#22796e"/>
+<text x="435" y="127" text-anchor="middle" >Consulter les stages et les statistiques</text>
+<circle cx="69" cy="187" r="10" fill="none" stroke="#22796e" stroke-width="2"/>
+<path d="M69 197L69 225" stroke="#22796e" stroke-width="1.7"  />
+<path d="M45 206L93 206" stroke="#22796e" stroke-width="1.7"  />
+<path d="M69 225L54 245" stroke="#22796e" stroke-width="1.7"  />
+<path d="M69 225L84 245" stroke="#22796e" stroke-width="1.7"  />
+<text x="69" y="265" text-anchor="middle" font-weight="bold">Étudiant</text>
+<path d="M94 206L205 197" stroke="#22796e" stroke-width="1.7"  />
+<ellipse cx="435" cy="197" rx="230" ry="23" fill="white" stroke="#22796e"/>
+<text x="435" y="202" text-anchor="middle" >Consulter le stage et les retours</text>
+<path d="M94 206L205 252" stroke="#22796e" stroke-width="1.7"  />
+<ellipse cx="435" cy="252" rx="230" ry="23" fill="white" stroke="#22796e"/>
+<text x="435" y="257" text-anchor="middle" >Déclarer, livrer et soumettre une étape</text>
+<circle cx="69" cy="317" r="10" fill="none" stroke="#22796e" stroke-width="2"/>
+<path d="M69 327L69 355" stroke="#22796e" stroke-width="1.7"  />
+<path d="M45 336L93 336" stroke="#22796e" stroke-width="1.7"  />
+<path d="M69 355L54 375" stroke="#22796e" stroke-width="1.7"  />
+<path d="M69 355L84 375" stroke="#22796e" stroke-width="1.7"  />
+<text x="69" y="395" text-anchor="middle" font-weight="bold">Encadrant</text>
+<path d="M94 336L205 327" stroke="#22796e" stroke-width="1.7"  />
+<ellipse cx="435" cy="327" rx="230" ry="23" fill="white" stroke="#22796e"/>
+<text x="435" y="332" text-anchor="middle" >Examiner les dossiers et organiser les réunions</text>
+<path d="M94 336L205 382" stroke="#22796e" stroke-width="1.7"  />
+<ellipse cx="435" cy="382" rx="230" ry="23" fill="white" stroke="#22796e"/>
+<text x="435" y="387" text-anchor="middle" >Publier un retour et décider sur les étapes</text>
+</svg>
+<aside>Figure 1. Cas d’utilisation regroupés par acteur. Chaque trait indique la participation à une opération. Le cadre délimite les fonctions de l’application.</aside>
+<h2>Frontières du périmètre</h2>
+<p>Le rôle d’administration correspond à des pages accessibles par navigateur. Dans le suivi, un profil est déclaré à chaque requête. Les acteurs de la figure décrivent donc des responsabilités fonctionnelles. Le système ne vérifie pas l’identité de la personne derrière le navigateur.</p>
+<p>L’étudiant consulte le stage d’une année et peut retrouver les retours publiés. L’enseignant dispose d’une liste restreinte aux stages qui lui sont affectés. Une liste vide signifie qu’aucun dossier ne correspond à cet enseignant. Un identifiant inconnu produit une erreur distincte.</p>
+<footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 03 sur 17</span></footer>
+</section>
+<section>
+<header><span>03  /  Conception</span><span>Gestion des stages</span></header>
+<h1>Deux interfaces, une couche métier</h1>
+<strong>Le choix du rendu change la forme de la réponse HTTP. Les règles de gestion restent dans le domaine et les services.</strong>
+<svg viewBox="0 0 700 442" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="15" fill="#153551">
+<defs>
+<marker id="arrow442" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+<path d="M0 0 L7 3 L0 6Z" fill="#22796e"/>
+</marker>
+</defs>
+<rect x="10" y="5" width="325" height="68" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
+<text x="172.5" y="30" text-anchor="middle" font-weight="bold">Navigateur • administration</text>
+<text x="172.5" y="54" text-anchor="middle" >Formulaires HTML</text>
+<rect x="365" y="5" width="325" height="68" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
+<text x="527.5" y="30" text-anchor="middle" font-weight="bold">Navigateur • suivi</text>
+<text x="527.5" y="54" text-anchor="middle" >suivi.js et Fetch</text>
+<path d="M170 73L170 113" stroke="#22796e" stroke-width="1.7"  marker-end="url(#arrow442)"/>
+<path d="M528 73L528 113" stroke="#22796e" stroke-width="1.7"  marker-end="url(#arrow442)"/>
+<rect x="10" y="113" width="325" height="68" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
+<text x="172.5" y="138" text-anchor="middle" font-weight="bold">Spring MVC et Thymeleaf</text>
+<text x="172.5" y="162" text-anchor="middle" >Formulaires → HTML</text>
+<rect x="365" y="113" width="325" height="68" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
+<text x="527.5" y="138" text-anchor="middle" font-weight="bold">TrackingController</text>
+<text x="527.5" y="162" text-anchor="middle" >DTO ↔ JSON et ProblemDetail</text>
+<path d="M170 181L170 222" stroke="#22796e" stroke-width="1.7"  marker-end="url(#arrow442)"/>
+<path d="M528 181L528 222" stroke="#22796e" stroke-width="1.7"  marker-end="url(#arrow442)"/>
+<rect x="10" y="222" width="680" height="68" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
+<text x="350" y="247" text-anchor="middle" font-weight="bold">Services métier et transactions</text>
+<text x="350" y="271" text-anchor="middle" >CRUD • InternshipService • InternshipQueryService • TrackingService</text>
+<path d="M350 290L350 323" stroke="#22796e" stroke-width="1.7"  marker-end="url(#arrow442)"/>
+<rect x="10" y="323" width="680" height="40" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
+<text x="350" y="348" text-anchor="middle" font-weight="bold">Repositories Spring Data JPA et entités du domaine</text>
+<path d="M350 363L350 396" stroke="#22796e" stroke-width="1.7"  marker-end="url(#arrow442)"/>
+<rect x="10" y="396" width="680" height="40" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
+<text x="350" y="421" text-anchor="middle" font-weight="bold">Hibernate → H2 ou PostgreSQL</text>
+</svg>
+<aside>Figure 2. Architecture logique. Les flèches suivent les appels. Les réponses reviennent sous forme de HTML pour l’administration ou de JSON pour le suivi.</aside>
+<h2>Pourquoi conserver une seule application ?</h2>
+<p>Le même processus Spring Boot fournit les templates, les ressources statiques et les routes REST. Le navigateur peut donc utiliser des URL relatives. L’affectation effectuée dans l’administration est visible dès la requête suivante du suivi, sans transfert entre deux bases.</p>
+<p>Les contrôleurs administratifs utilisent les services de fiches et de stages. La consultation REST passe par InternshipQueryService pour construire les réponses liées au stage dans une transaction. Les historiques et les écritures passent par TrackingService. Les deux chemins s’appuient sur le même modèle persistant.</p>
+<footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 04 sur 17</span></footer>
+</section>
+<section>
+<header><span>04  /  Domaine</span><span>Gestion des stages</span></header>
+<h1>Le stage comme point de rattachement</h1>
+<svg viewBox="0 0 700 516" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="15" fill="#153551">
+<defs>
+<marker id="arrow516" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+<path d="M0 0 L7 3 L0 6Z" fill="#22796e"/>
+</marker>
+</defs>
+<rect x="10" y="4" width="210" height="68" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
+<text x="115" y="29" text-anchor="middle" font-weight="bold">Student</text>
+<text x="115" y="53" text-anchor="middle" >studentNumber</text>
+<path d="M115 72L235 153" stroke="#22796e" stroke-width="1.7"  />
+<text x="174" y="97" text-anchor="middle" >1</text>
+<text x="178" y="146" text-anchor="middle" >0..*</text>
+<rect x="245" y="4" width="210" height="68" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
+<text x="350" y="29" text-anchor="middle" font-weight="bold">Company</text>
+<text x="350" y="53" text-anchor="middle" >name</text>
+<path d="M350 72L350 153" stroke="#22796e" stroke-width="1.7"  />
+<text x="373" y="97" text-anchor="middle" >1</text>
+<text x="327" y="146" text-anchor="middle" >0..*</text>
+<rect x="480" y="4" width="210" height="68" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
+<text x="585" y="29" text-anchor="middle" font-weight="bold">Teacher</text>
+<text x="585" y="53" text-anchor="middle" >email</text>
+<path d="M585 72L465 153" stroke="#22796e" stroke-width="1.7"  />
+<text x="608" y="97" text-anchor="middle" >0..1</text>
+<text x="442" y="146" text-anchor="middle" >0..*</text>
+<rect x="152" y="153" width="396" height="68" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
+<text x="350" y="178" text-anchor="middle" font-weight="bold">Internship</text>
+<text x="350" y="202" text-anchor="middle" >academicYear • status • transitionTo()</text>
+<path d="M195 221L106 321" stroke="#22796e" stroke-width="1.7"  />
+<text x="150" y="244" text-anchor="middle" >1</text>
+<text x="81" y="311" text-anchor="middle" >0..*</text>
+<rect x="11" y="321" width="190" height="68" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
+<text x="106" y="346" text-anchor="middle" font-weight="bold">ProgressUpdate</text>
+<text x="106" y="370" text-anchor="middle" >progressPercentage</text>
+<path d="M233 221L233 439" stroke="#22796e" stroke-width="1.7"  />
+<text x="245" y="244" text-anchor="middle" >1</text>
+<text x="251" y="429" text-anchor="middle" >0..*</text>
+<rect x="138" y="439" width="190" height="68" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
+<text x="233" y="464" text-anchor="middle" font-weight="bold">Deliverable</text>
+<text x="233" y="488" text-anchor="middle" >url</text>
+<path d="M350 221L350 321" stroke="#22796e" stroke-width="1.7"  />
+<text x="362" y="244" text-anchor="middle" >1</text>
+<text x="368" y="311" text-anchor="middle" >1..*</text>
+<rect x="255" y="321" width="190" height="68" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
+<text x="350" y="346" text-anchor="middle" font-weight="bold">Milestone</text>
+<text x="350" y="370" text-anchor="middle" >sequenceOrder</text>
+<path d="M467 221L467 439" stroke="#22796e" stroke-width="1.7"  />
+<text x="479" y="244" text-anchor="middle" >1</text>
+<text x="485" y="429" text-anchor="middle" >0..*</text>
+<rect x="372" y="439" width="190" height="68" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
+<text x="467" y="464" text-anchor="middle" font-weight="bold">Observation</text>
+<text x="467" y="488" text-anchor="middle" >type</text>
+<path d="M505 221L594 321" stroke="#22796e" stroke-width="1.7"  />
+<text x="550" y="244" text-anchor="middle" >1</text>
+<text x="630" y="311" text-anchor="middle" >0..*</text>
+<rect x="499" y="321" width="190" height="68" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
+<text x="594" y="346" text-anchor="middle" font-weight="bold">FollowUpMeeting</text>
+<text x="594" y="370" text-anchor="middle" >scheduledAt</text>
+</svg>
+<aside>Figure 3. Diagramme de classes centré sur les associations métier. Les attributs sont sélectifs. La multiplicité proche d’une classe indique combien de ses instances peuvent être liées à une instance opposée.</aside>
+<h2>Traduction relationnelle</h2>
+<p>Un stage possède exactement un étudiant et une entreprise. La relation avec Teacher reste facultative avant affectation. La contrainte unique sur student_id et academic_year autorise un historique sur plusieurs années tout en évitant les doublons annuels.</p>
+<p>Les cinq classes du bas héritent de TrackingEntry, superclasse JPA qui fournit l’identifiant et la clé étrangère internship_id obligatoire. Elle ne crée pas de table distincte. Milestone ajoute une contrainte d’unicité sur le couple stage et ordre. Les deux étapes sont initialisées par le code. Leur nombre minimal ne découle pas de la seule clé étrangère.</p>
+<footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 05 sur 17</span></footer>
+</section>
+<section>
+<header><span>05  /  Règles</span><span>Gestion des stages</span></header>
+<h1>Séparer progression et approbation</h1>
+<strong>Une déclaration à 100 % peut être exacte du point de vue de l’étudiant. Elle ne remplace aucune des deux décisions attendues.</strong>
+<h2>Cycle du stage</h2>
+<div><b>PLANNED</b><span>Un stage créé peut recevoir un encadrant. Celui-ci peut démarrer le stage ou l’annuler.</span></div>
+<div><b>IN_PROGRESS</b><span>L’étudiant peut déclarer son travail et déposer des liens. Une annulation reste possible. La clôture normale exige que toutes les étapes soient approuvées.</span></div>
+<div><b>COMPLETED</b><span>La clôture explicite termine le suivi. Les historiques restent disponibles en lecture.</span></div>
+<div><b>CANCELLED</b><span>Le suivi est fermé. Le service refuse les nouvelles écritures.</span></div>
+<h2>Cycle des étapes</h2>
+<p>Le constructeur du stage crée Cadrage et Rapport final, aux dates de début et de fin. MilestoneInitializer complète au démarrage les stages dépourvus d’étapes. Il ne reconstitue pas une liste partiellement manquante. Les dates donnent des repères et ne constituent pas un blocage automatique des soumissions.</p>
+<p>Une étape passe de PENDING à SUBMITTED sur action de l’étudiant. Lors de l’examen, l’encadrant peut choisir APPROVED ou REVISION_REQUIRED. Une demande de correction exige un texte. Après correction, l’étudiant peut soumettre de nouveau la même étape. Une approbation est définitive dans le périmètre actuel.</p>
+<h2>Exemple de lecture</h2>
+<p>Pour une déclaration à 30 % et une approbation sur deux, l’écran montre les deux mesures. Une déclaration ultérieure sans pourcentage ne supprime pas la dernière valeur renseignée. L’ordre d’affichage des étapes ne constitue pas une obligation de soumission séquentielle.</p>
+<footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 06 sur 17</span></footer>
+</section>
+<section>
+<header><span>06  /  Administration</span><span>Gestion des stages</span></header>
+<h1>Administrer les fiches avec Thymeleaf</h1>
+<strong>Un formulaire simple permet de contrôler la saisie avant de modifier les données utilisées par le suivi.</strong>
+<h2>Création et correction d’une fiche</h2>
+<p>Le contrôleur reçoit les champs du formulaire et exploite les erreurs de validation. En cas de succès, il appelle le service. Pour un étudiant, le service contrôle l’unicité du matricule et du courriel sans distinguer la casse. Une mise à jour exclut le dossier lui-même lors de cette recherche.</p>
+<p>Les enseignants disposent du contrôle d’unicité de courriel dans leur propre référentiel. Les entreprises possèdent un nom et peuvent porter une adresse et un courriel de contact. Le service refuse de supprimer une fiche encore référencée par un stage. Cette vérification protège les consultations ultérieures.</p>
+<h2>Repères de navigation</h2>
+<div><b>/admin/students</b><span>Liste, création, modification et suppression des étudiants.</span></div>
+<div><b>/admin/teachers</b><span>Gestion des enseignants proposés lors de l’affectation.</span></div>
+<div><b>/admin/companies</b><span>Gestion des entreprises d’accueil et de leurs coordonnées.</span></div>
+<div><b>/admin/internships</b><span>Consultation des dossiers, statistiques et choix d’un enseignant.</span></div>
+<h2>Une limite visible sur base vide</h2>
+<p>InternshipService.create vérifie les références, les dates et le couple étudiant–année. Le contrôleur MVC des stages expose la consultation et l’affectation. Il ne fournit pas de formulaire de création de stage. Sur une base vierge, créer les trois fiches administratives ne suffit donc pas pour commencer le suivi.</p>
+<p>Pour la soutenance, le jeu SQL documenté fournit un dossier initial. L’ajout éventuel d’un formulaire relève du périmètre administratif de Slim et dépend des exigences à confirmer.</p>
+<footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 07 sur 17</span></footer>
+</section>
+<section>
+<header><span>07  /  Séquence SSR</span><span>Gestion des stages</span></header>
+<h1>Affecter un encadrant</h1>
+<strong>Une modification administrative change immédiatement le périmètre consultable au prochain appel du suivi.</strong>
+<svg viewBox="0 0 700 428" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="15" fill="#153551">
+<defs>
+<marker id="arrow428" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+<path d="M0 0 L7 3 L0 6Z" fill="#22796e"/>
+</marker>
+</defs>
+<rect x="2" y="0" width="160" height="40" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
+<text x="82" y="25" text-anchor="middle" font-weight="bold">Administration</text>
+<path d="M82 40L82 424" stroke="#22796e" stroke-width="1.7" stroke-dasharray="5 4" />
+<rect x="180" y="0" width="160" height="40" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
+<text x="260" y="25" text-anchor="middle" font-weight="bold">Contrôleur MVC</text>
+<path d="M260 40L260 424" stroke="#22796e" stroke-width="1.7" stroke-dasharray="5 4" />
+<rect x="358" y="0" width="160" height="40" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
+<text x="438" y="25" text-anchor="middle" font-weight="bold">Service de stage</text>
+<path d="M438 40L438 424" stroke="#22796e" stroke-width="1.7" stroke-dasharray="5 4" />
+<rect x="536" y="0" width="160" height="40" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
+<text x="616" y="25" text-anchor="middle" font-weight="bold">Repositories</text>
+<path d="M616 40L616 424" stroke="#22796e" stroke-width="1.7" stroke-dasharray="5 4" />
+<path d="M82 82L260 82" stroke="#22796e" stroke-width="1.7"  marker-end="url(#arrow428)"/>
+<text x="171" y="74" text-anchor="middle" >POST supervisor</text>
+<path d="M260 129L438 129" stroke="#22796e" stroke-width="1.7"  marker-end="url(#arrow428)"/>
+<text x="349" y="121" text-anchor="middle" >assignTeacher</text>
+<path d="M438 176L616 176" stroke="#22796e" stroke-width="1.7"  marker-end="url(#arrow428)"/>
+<text x="527" y="168" text-anchor="middle" >Verrouiller le stage</text>
+<path d="M616 223L438 223" stroke="#22796e" stroke-width="1.7" stroke-dasharray="5 4" marker-end="url(#arrow428)"/>
+<text x="527" y="215" text-anchor="middle" >Stage chargé</text>
+<path d="M438 270L616 270" stroke="#22796e" stroke-width="1.7"  marker-end="url(#arrow428)"/>
+<text x="527" y="262" text-anchor="middle" >Lire l’enseignant</text>
+<path d="M616 317L438 317" stroke="#22796e" stroke-width="1.7" stroke-dasharray="5 4" marker-end="url(#arrow428)"/>
+<text x="527" y="309" text-anchor="middle" >Enseignant</text>
+<path d="M438 364L260 364" stroke="#22796e" stroke-width="1.7" stroke-dasharray="5 4" marker-end="url(#arrow428)"/>
+<text x="349" y="356" text-anchor="middle" >Affectation validée</text>
+<path d="M260 411L82 411" stroke="#22796e" stroke-width="1.7" stroke-dasharray="5 4" marker-end="url(#arrow428)"/>
+<text x="171" y="403" text-anchor="middle" >302 puis GET</text>
+</svg>
+<aside>Figure 4. Affectation réussie. Les traits pleins représentent les appels et les traits discontinus les retours. La redirection du navigateur déclenche une nouvelle lecture de la liste.</aside>
+<h2>Du formulaire à la transaction</h2>
+<p>Le formulaire envoie teacherId à /admin/internships/{id}/supervisor. InternshipAdminController délègue à InternshipService.assignTeacher. Le repository charge le stage avec un verrou d’écriture puis le service retrouve l’enseignant et change l’association.</p>
+<p>La transaction synchronise l’entité modifiée avec la base. L’écriture ne nécessite donc pas un second appel explicite à save. Si l’une des références est absente, le service lève une exception et n’enregistre pas une affectation partielle.</p>
+<h2>Effet sur le suivi</h2>
+<p>Un enseignant précédemment affecté peut encore avoir la page ouverte. À la requête suivante, le serveur relit la relation. Le contrôle d’appartenance s’applique ainsi même si le navigateur affiche un état ancien.</p>
+<footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 08 sur 17</span></footer>
+</section>
+<section>
+<header><span>08  /  Contrat HTTP</span><span>Gestion des stages</span></header>
+<h1>Définir des échanges vérifiables</h1>
+<strong>Le client reçoit une représentation explicite du stage, indépendante des détails de persistance des entités.</strong>
+<h2>Identifier le dossier</h2>
+<p>L’API utilise le préfixe /api/v1. GET /students/{id}/internship recherche l’année demandée par academicYear. Par défaut, le service retient l’année universitaire de septembre à août selon la date UTC. GET /teachers/{id}/internships renvoie les stages rattachés à cet enseignant. GET /internships/{id} retourne les détails et les coordonnées disponibles.</p>
+<h2>Ressources rattachées à /internships/{id}</h2>
+<div><b>progress-updates</b><span>GET liste les déclarations. POST enregistre une description et un pourcentage entier facultatif.</span></div>
+<div><b>deliverables</b><span>GET restitue les liens. POST reçoit un titre, une URL HTTP ou HTTPS et éventuellement une description.</span></div>
+<div><b>meetings</b><span>GET et POST assurent lecture et planification. PATCH sur une réunion planifiée enregistre HELD ou CANCELLED.</span></div>
+<div><b>observations</b><span>GET expose l’historique. POST distingue OBSERVATION et RECOMMENDATION.</span></div>
+<div><b>milestones</b><span>GET ordonne les étapes. POST sur submissions ou reviews modifie une étape existante.</span></div>
+<h2>Exemple de contrat</h2>
+<code>POST /api/v1/internships/1/progress-updates</code>
+<code>X-Demo-Actor: STUDENT:1</code>
+<code>{"description":"Tests du formulaire","progressPercentage":30}</code>
+<p>Une création réussie renvoie 201 avec l’identifiant, la date et un en-tête Location permettant la relecture. Les décisions d’étape renvoient 200. Le changement de statut du stage par PATCH renvoie 204, sans corps. Les exemples complets figurent dans docs/API_SUIVI.md.</p>
+<footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 09 sur 17</span></footer>
+</section>
+<section>
+<header><span>09  /  Séquence REST</span><span>Gestion des stages</span></header>
+<h1>Soumettre puis examiner une étape</h1>
+<svg viewBox="0 0 700 612" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="15" fill="#153551">
+<defs>
+<marker id="arrow612" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+<path d="M0 0 L7 3 L0 6Z" fill="#22796e"/>
+</marker>
+</defs>
+<rect x="2" y="0" width="160" height="40" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
+<text x="82" y="25" text-anchor="middle" font-weight="bold">Navigateur</text>
+<path d="M82 40L82 608" stroke="#22796e" stroke-width="1.7" stroke-dasharray="5 4" />
+<rect x="180" y="0" width="160" height="40" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
+<text x="260" y="25" text-anchor="middle" font-weight="bold">API REST</text>
+<path d="M260 40L260 608" stroke="#22796e" stroke-width="1.7" stroke-dasharray="5 4" />
+<rect x="358" y="0" width="160" height="40" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
+<text x="438" y="25" text-anchor="middle" font-weight="bold">TrackingService</text>
+<path d="M438 40L438 608" stroke="#22796e" stroke-width="1.7" stroke-dasharray="5 4" />
+<rect x="536" y="0" width="160" height="40" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
+<text x="616" y="25" text-anchor="middle" font-weight="bold">Repositories</text>
+<path d="M616 40L616 608" stroke="#22796e" stroke-width="1.7" stroke-dasharray="5 4" />
+<path d="M82 82L260 82" stroke="#22796e" stroke-width="1.7"  marker-end="url(#arrow612)"/>
+<text x="171" y="74" text-anchor="middle" >POST submissions</text>
+<path d="M260 129L438 129" stroke="#22796e" stroke-width="1.7"  marker-end="url(#arrow612)"/>
+<text x="349" y="121" text-anchor="middle" >submit</text>
+<path d="M438 176L616 176" stroke="#22796e" stroke-width="1.7"  marker-end="url(#arrow612)"/>
+<text x="527" y="168" text-anchor="middle" >Stage et étape</text>
+<path d="M616 223L438 223" stroke="#22796e" stroke-width="1.7" stroke-dasharray="5 4" marker-end="url(#arrow612)"/>
+<text x="527" y="215" text-anchor="middle" >Entités liées</text>
+<path d="M438 270L260 270" stroke="#22796e" stroke-width="1.7" stroke-dasharray="5 4" marker-end="url(#arrow612)"/>
+<text x="349" y="262" text-anchor="middle" >SUBMITTED</text>
+<path d="M260 317L82 317" stroke="#22796e" stroke-width="1.7" stroke-dasharray="5 4" marker-end="url(#arrow612)"/>
+<text x="171" y="309" text-anchor="middle" >200 et relecture</text>
+<path d="M82 364L260 364" stroke="#22796e" stroke-width="1.7"  marker-end="url(#arrow612)"/>
+<text x="171" y="356" text-anchor="middle" >POST reviews</text>
+<path d="M260 411L438 411" stroke="#22796e" stroke-width="1.7"  marker-end="url(#arrow612)"/>
+<text x="349" y="403" text-anchor="middle" >review</text>
+<path d="M438 458L616 458" stroke="#22796e" stroke-width="1.7"  marker-end="url(#arrow612)"/>
+<text x="527" y="450" text-anchor="middle" >Stage et étape</text>
+<path d="M616 505L438 505" stroke="#22796e" stroke-width="1.7" stroke-dasharray="5 4" marker-end="url(#arrow612)"/>
+<text x="527" y="497" text-anchor="middle" >Étape soumise</text>
+<path d="M438 552L260 552" stroke="#22796e" stroke-width="1.7" stroke-dasharray="5 4" marker-end="url(#arrow612)"/>
+<text x="349" y="544" text-anchor="middle" >Décision validée</text>
+<path d="M260 599L82 599" stroke="#22796e" stroke-width="1.7" stroke-dasharray="5 4" marker-end="url(#arrow612)"/>
+<text x="171" y="591" text-anchor="middle" >200 et relecture</text>
+</svg>
+<aside>Figure 5. Deux requêtes HTTP distinctes. La première part du profil étudiant. La seconde intervient après consultation par l’encadrant, dans une nouvelle transaction.</aside>
+<p>Le service vérifie le rôle, l’affectation et le statut IN_PROGRESS. La recherche associe l’identifiant de l’étape à celui du stage. Cette double condition empêche de traiter l’étape d’un autre dossier au moyen d’une URL incohérente.</p>
+<p>Pour demander une révision, l’enseignant doit joindre une explication. Une étape déjà approuvée reste fermée. Chaque réponse positive est suivie d’une relecture de l’état affiché. Une transition interdite donne 409.</p>
+<footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 10 sur 17</span></footer>
+</section>
+<section>
+<header><span>10  /  Interface de suivi</span><span>Gestion des stages</span></header>
+<h1>Afficher les données dans le navigateur</h1>
+<strong>La page suivi.html est commune aux deux parcours. Le profil sélectionné détermine les commandes visibles et les requêtes émises.</strong>
+<h2>Chargement du dossier</h2>
+<p>Le formulaire transmet le rôle et l’identifiant numérique. Pour l’étudiant, la saisie de l’année est facultative. Pour l’enseignant, un sélecteur propose les étudiants et les stages renvoyés par le serveur. Une modification du profil masque l’ancien dossier avant toute nouvelle consultation.</p>
+<p>Une fois le stage sélectionné, le navigateur lance six lectures en parallèle. Il récupère le détail, les étapes, les avancements, les livrables, les réunions et les retours. Cette décomposition facilite la réutilisation des routes. Elle multiplie toutefois les requêtes et ne garantit pas que toutes les lectures décrivent exactement le même instant.</p>
+<h2>Retour d’information</h2>
+<div><b>Pendant la requête</b><span>Un message de chargement s’affiche et les contrôles sont temporairement désactivés.</span></div>
+<div><b>Après une écriture</b><span>Le formulaire concerné est réinitialisé puis les historiques sont rechargés. Si cette relecture échoue, l’interface signale que l’écriture a déjà réussi.</span></div>
+<div><b>En cas de refus</b><span>Le client lit le champ detail du problème HTTP. Une demande de révision sans texte déclenche aussi une alerte locale.</span></div>
+<h2>Affichage et saisie</h2>
+<p>Le client insère les descriptions avec textContent. Les liens ouvrent une page distincte et utilisent les protocoles HTTP ou HTTPS. Un champ de date locale est converti en horodatage ISO avant l’envoi. Pour les petits écrans, les sections du suivi passent sur une colonne.</p>
+<p>Le scénario Chrome change la largeur de 1 280 à 375 pixels et contrôle le débordement horizontal. Ce contrôle ne remplace pas un audit complet au clavier ou avec un lecteur d’écran.</p>
+<footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 11 sur 17</span></footer>
+</section>
+<section>
+<header><span>11  /  Qualité des données</span><span>Gestion des stages</span></header>
+<h1>Refuser les conversions silencieuses</h1>
+<strong>Un contrôle de plage peut arriver trop tard si le parseur JSON a déjà transformé la valeur reçue.</strong>
+<h2>Deux anomalies reproduites</h2>
+<p>Sur la révision a5903ed, une déclaration avec progressPercentage égal à 100.9 a produit une création HTTP 201. Jackson avait converti le nombre en entier avant la validation Jakarta. Une seconde requête PATCH contenant le statut numérique 1 a déclenché le démarrage du stage avec une réponse 204. Cette valeur correspondait à la position de IN_PROGRESS dans l’énumération.</p>
+<p>Le correctif associé à l’issue #15 refuse les conversions des nombres à virgule vers des entiers et des nombres vers des énumérations. Les deux tests de régression vérifient le code 400, puis relisent l’historique vide ou le statut PLANNED. Le choix agit sur la désérialisation JSON de l’application. Les formulaires MVC utilisent leur propre mécanisme de liaison.</p>
+<h2>Quatre réponses qui orientent la correction</h2>
+<div><b>400 • Saisie</b><span>Corriger un champ, le format JSON, un lien ou le profil requis. Le serveur peut refuser le corps avant d’appeler le service.</span></div>
+<div><b>403 • Périmètre</b><span>Le profil déclaré n’a pas le rôle ou l’affectation correspondant à l’action.</span></div>
+<div><b>404 • Recherche</b><span>La ressource demandée est absente, par exemple une étape qui n’appartient pas au stage indiqué.</span></div>
+<div><b>409 • État</b><span>La requête est comprise mais la transition n’est pas autorisée. Relire le dossier avant de réessayer.</span></div>
+<h2>Limite de confiance</h2>
+<p>X-Demo-Actor est saisissable par le client. Un contrôle d’affectation ne prouve donc pas l’identité. La démonstration doit rester locale. Une exposition à de vrais dossiers nécessiterait une authentification et un rôle établis côté serveur.</p>
+<footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 12 sur 17</span></footer>
+</section>
+<section>
+<header><span>12  /  Exploitation</span><span>Gestion des stages</span></header>
+<h1>Déployer les deux services</h1>
+<svg viewBox="0 0 700 466" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="15" fill="#153551">
+<defs>
+<marker id="arrow466" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+<path d="M0 0 L7 3 L0 6Z" fill="#22796e"/>
+</marker>
+</defs>
+<rect x="185" y="0" width="330" height="68" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
+<text x="350" y="25" text-anchor="middle" font-weight="bold">Poste local</text>
+<text x="350" y="49" text-anchor="middle" >Chrome • administration et suivi</text>
+<path d="M350 68L350 118" stroke="#22796e" stroke-width="1.7"  marker-end="url(#arrow466)"/>
+<text x="484" y="98" text-anchor="middle" >HTTP • 127.0.0.1:8080</text>
+<rect x="25" y="117" width="650" height="244" fill="none" stroke="#7790a3" stroke-dasharray="5 3"/>
+<text x="350" y="142" text-anchor="middle" font-weight="bold">Réseau du projet Compose</text>
+<rect x="75" y="160" width="550" height="68" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
+<text x="350" y="185" text-anchor="middle" font-weight="bold">app • Java 17 • Spring Boot</text>
+<text x="350" y="209" text-anchor="middle" >Profil docker   /   port interne 8080</text>
+<path d="M350 228L350 273" stroke="#22796e" stroke-width="1.7"  marker-end="url(#arrow466)"/>
+<text x="448" y="255" text-anchor="middle" >JDBC • db:5432</text>
+<rect x="75" y="273" width="550" height="68" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
+<text x="350" y="298" text-anchor="middle" font-weight="bold">db • PostgreSQL 16</text>
+<text x="350" y="322" text-anchor="middle" >Base stages   /   aucun port hôte</text>
+<path d="M350 341L350 392" stroke="#22796e" stroke-width="1.7"  marker-end="url(#arrow466)"/>
+<rect x="145" y="392" width="410" height="68" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
+<text x="350" y="417" text-anchor="middle" font-weight="bold">Volume nommé pgdata</text>
+<text x="350" y="441" text-anchor="middle" >/var/lib/postgresql/data</text>
+</svg>
+<aside>Figure 6. Déploiement Docker Compose. Le port hôte est configurable avec APP_PORT. Seul le port HTTP de l’application est publié sur la boucle locale.</aside>
+<h2>Construction et démarrage</h2>
+<p>Le premier étage du Dockerfile utilise Maven et Java 17 pour produire le JAR après les tests H2. Le second étage embarque le JAR dans un environnement Java 17 et l’exécute avec l’identifiant utilisateur 10001. Le client JavaScript est servi depuis ce même JAR.</p>
+<p>Compose attend une réponse de pg_isready avant de lancer l’application. Le contrôle HTTP interroge ensuite /api/health. Cette route indique que le processus répond. La preuve de lecture et d’écriture en base vient du scénario fonctionnel.</p>
+<h2>Persistance</h2>
+<p>Le volume reste attaché au projet logique après la suppression des conteneurs. Pour retrouver les données, il faut réutiliser le même nom de projet et conserver le volume. Cet essai ne prouve pas la restauration après perte du disque.</p>
+<footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 13 sur 17</span></footer>
+</section>
+<section>
+<header><span>13  /  Vérification</span><span>Gestion des stages</span></header>
+<h1>Mesurer la portée des tests</h1>
+<strong>Les mêmes tests sont rejoués dans plusieurs environnements. Le nombre de cas distincts reste celui de la suite considérée.</strong>
+<h2>Résultats Maven par suite</h2>
+<div><b>Administration • 3</b><span>Création, mise à jour et suppression des fiches. Les contrôles portent aussi sur les doublons.</span></div>
+<div><b>Stages • 6</b><span>Affectation, recherches, unicité annuelle, dates, statistiques, protections de suppression et page des stages.</span></div>
+<div><b>MVC • 3</b><span>Rendu des écrans et soumission de formulaires valides ou invalides.</span></div>
+<div><b>Suivi • 3</b><span>Écritures et relecture après synchronisation JPA, droits déclarés et états terminaux.</span></div>
+<div><b>Étape • 1</b><span>Une décision exige une soumission et un retour exploitable en cas de révision.</span></div>
+<div><b>Contexte • 1</b><span>Démarrage du contexte Spring Boot.</span></div>
+<div><b>API • 3 puis 5</b><span>Lecture par profil, historiques et erreurs. Les deux nouveaux tests isolent les conversions JSON décrites page 12.</span></div>
+<h2>Révisions effectivement exécutées</h2>
+<p>Le 27 décembre 2026, la révision intégrée a5903ed a réussi 20 tests sur H2 avec Maven et Java 21. Avant le correctif, les deux cas ajoutés à la suite API ont échoué sur les réponses 201 et 204. Le commit e36f3bf de la PR #16 a ensuite réussi les 22 tests sur Java 21 et les mêmes 22 pendant la construction Java 17. Aucun test ignoré dans ces deux exécutions.</p>
+<p>Les tests transactionnels sont adaptés aux règles et à la relecture dans une unité de travail. La tenue des données au-delà du processus exige une autre expérience, décrite page suivante.</p>
+<footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 14 sur 17</span></footer>
+</section>
+<section>
+<header><span>14  /  Expérience</span><span>Gestion des stages</span></header>
+<h1>Retrouver le dossier après recréation</h1>
+<strong>Hypothèse testée — les décisions restent consultables lorsque l’application et PostgreSQL sont recréés avec le même volume.</strong>
+<h2>Protocole reproductible</h2>
+<p>Le script tests/compose.ps1 choisit un nom de projet inédit. Il valide la configuration, lance les services, copie le jeu SQL dans PostgreSQL et l’exécute en transaction. Il recrée l’application afin que l’initialisation des étapes s’applique au stage inséré.</p>
+<p>Chrome ouvre l’administration et le suivi. L’enseignant démarre le stage, planifie une réunion, la marque tenue et publie deux retours. L’étudiant déclare son travail, dépose un lien et soumet le cadrage. L’enseignant demande une révision. Après nouvelle soumission, les deux étapes sont approuvées puis le stage est terminé.</p>
+<p>Le script exécute ensuite down et up sans supprimer le volume. Les vérifications suivantes sont effectuées après rétablissement des deux services.</p>
+<div><b>État du dossier</b><span>COMPLETED dans le détail REST et présence du même statut sur la page des stages.</span></div>
+<div><b>Décisions</b><span>Deux étapes APPROVED après relecture de la collection des étapes.</span></div>
+<div><b>Traces étudiantes</b><span>Un avancement et un livrable dans les collections du stage.</span></div>
+<div><b>Suivi enseignant</b><span>Une réunion et deux retours conservés.</span></div>
+<h2>Interprétation</h2>
+<p>Le scénario Chrome a réussi sur H2 et sous Compose pour a5903ed et e36f3bf. Le contrôle de persistance PostgreSQL a réussi sur chacune de ces révisions. Le test vérifie les états et les nombres d’entrées. Il ne compare pas chaque champ ni le contenu de la ressource externe liée au livrable.</p>
+<footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 15 sur 17</span></footer>
+</section>
+<section>
+<header><span>15  /  Collaboration</span><span>Gestion des stages</span></header>
+<h1>Relier les contributions et les preuves</h1>
+<strong>La branche qui contient une fonctionnalité et la demande qui l’a intégrée peuvent porter des références différentes.</strong>
+<h2>Organisation du travail</h2>
+<p>Slim Sousou a pris en charge les fiches administratives, les affectations et les pages serveur. Mohamed Chebbi a développé le suivi, les routes REST et la page JavaScript. Le modèle partagé réunit ces travaux autour du stage. Les décisions de conception, la revue et la livraison finale restent des responsabilités communes.</p>
+<div><b>Socle et administration</b><span>Les PR #1 à #5 retracent le contrat initial et les fonctionnalités administratives. L’intégration de S1 apparaît aussi sur la branche de conception.</span></div>
+<div><b>Suivi et API</b><span>Les PR #9 et #10 ont intégré le modèle de suivi puis les DTO, contrôleurs et tests REST.</span></div>
+<div><b>Interface CSR</b><span>La PR #12 a apporté les deux commits de M3 sur main. Le brouillon #11 ciblait encore M2. La comparaison des fichiers a permis de le fermer sans perte.</span></div>
+<div><b>Déploiement</b><span>La PR #14 a ajouté la construction Docker, PostgreSQL et le scénario de persistance. Cette fusion correspond à a5903ed.</span></div>
+<div><b>Audit</b><span>La PR #16 isole le correctif de validation. Les chiffres de la page 14 distinguent ce correctif de la révision auditée.</span></div>
+<h2>Traçabilité et limites</h2>
+<p>Slim a effectué les fusions #9, #10, #12 et #14. Une fusion constatée ne prouve pas que toutes les décisions P1 ont été formellement approuvées. Aucun workflow GitHub Actions ni résultat de contrôle distant n’a été observé pendant cet audit. Les preuves de test sont les sorties locales de Maven, de Chrome et de Docker.</p>
+<footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 16 sur 17</span></footer>
+</section>
+<section>
+<header><span>16  /  Conclusion</span><span>Gestion des stages</span></header>
+<h1>Ce que démontre le prototype</h1>
+<strong>Les deux interfaces restituent une même décision pédagogique après un changement d’utilisateur et une recréation des conteneurs.</strong>
+<h2>Réponse à la question initiale</h2>
+<p>Le découpage par responsabilités rend la règle de clôture vérifiable. Le navigateur soumet une intention, le service contrôle le périmètre et l’entité décide si la transition est possible. L’administration relit les valeurs persistées. La distinction entre avancement déclaré et approbation reste visible jusqu’à la dernière action.</p>
+<p>La relecture des entrées invalides a aussi montré une limite de la seule validation de champs. Une conversion effectuée pendant la lecture JSON peut modifier une valeur avant son contrôle. Les deux tests de régression comparent la réponse et l’état qui subsiste après le refus.</p>
+<h2>Conditions de livraison</h2>
+<div><b>À confirmer ensemble</b><span>Année universitaire de septembre à août UTC, deux étapes fixes, liens seuls, gestion des réunions et du cycle par l’encadrant, périmètre local sans authentification.</span></div>
+<div><b>À examiner avec Slim</b><span>Déterminer si la création d’un stage depuis un formulaire est exigée. La démonstration actuelle part d’un stage chargé par le jeu SQL.</span></div>
+<div><b>Avant la soutenance</b><span>Vérifier la révision présentée, préparer une base isolée, relire les figures, enregistrer les deux voix et contrôler la lisibilité des écrans.</span></div>
+<h2>Sources du projet</h2>
+<p>Dépôt SlimSousou/gestion-stages-iit. Références de travail du 27 décembre 2026, a5903ed et e36f3bf. Le périmètre provient de PLAN_TRAVAIL.md et docs/CONTRAT_P1.md. Les figures reposent sur src/main/java/tn/iit/stages, les templates, suivi.js, Dockerfile et compose.yaml. Les essais sont décrits dans src/test, tests/tracking.cjs et tests/compose.ps1.</p>
+<aside>Le script vidéo, les questions et la liste de livraison sont fournis séparément dans SOUTENANCE.md.</aside>
+<footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 17 sur 17</span></footer>
+</section>
+</body></html>
