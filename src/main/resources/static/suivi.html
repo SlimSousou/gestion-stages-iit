@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Suivi des stages</title>
+    <link rel="stylesheet" href="/suivi.css">
+    <script src="/suivi.js" defer></script>
+</head>
+<body>
+<nav aria-label="Navigation principale">
+    <a href="/">Accueil</a> | <a href="/admin/students">Étudiants</a> |
+    <a href="/admin/teachers">Enseignants</a> | <a href="/admin/companies">Entreprises</a> |
+    <a href="/admin/internships">Stages</a>
+</nav>
+<main>
+    <h1>Suivi des stages</h1>
+    <p>Démonstration locale sans authentification. Utilisez l’identifiant numérique du profil.</p>
+    <form id="profile">
+        <label>Espace<select name="role"><option value="STUDENT">Étudiant</option>
+            <option value="TEACHER">Encadrant</option></select></label>
+        <label>Identifiant<input name="actor" type="number" min="1" required></label>
+        <label id="period">Année universitaire<input name="year" placeholder="Année en cours" pattern="[0-9]{4}-[0-9]{4}"></label>
+        <button>Consulter</button>
+    </form>
+    <p id="message" role="status"></p>
+    <label id="selection" hidden>Étudiant et stage<select id="stages"></select></label>
+    <div id="workspace" hidden>
+        <section id="summary"></section>
+        <section><h2>Étapes</h2><div id="steps"></div></section>
+        <div class="columns">
+            <section>
+                <h2>Avancements</h2>
+                <form data-path="progress-updates" data-role="STUDENT">
+                    <label>Travail réalisé<textarea name="description" required maxlength="3000"></textarea></label>
+                    <label>Progression en % (facultatif)<input name="progressPercentage" type="number" min="0" max="100"></label>
+                    <button>Déclarer</button>
+                </form>
+                <div id="progress-updates"></div>
+            </section>
+            <section>
+                <h2>Livrables</h2>
+                <form data-path="deliverables" data-role="STUDENT">
+                    <label>Titre<input name="title" required maxlength="160"></label>
+                    <label>Lien HTTP ou HTTPS<input type="url" name="url" required maxlength="2048" pattern="https?://.+"></label>
+                    <label>Description (facultatif)<textarea name="description" maxlength="2000"></textarea></label>
+                    <button>Ajouter le lien</button>
+                </form>
+                <div id="deliverables"></div>
+            </section>
+            <section>
+                <h2>Réunions</h2>
+                <form data-path="meetings" data-role="TEACHER">
+                    <label>Date et heure locales<input type="datetime-local" name="scheduledAt" required></label>
+                    <label>Sujet<input name="agenda" maxlength="160" required></label>
+                    <label>Notes (facultatif)<textarea name="notes" maxlength="2000"></textarea></label>
+                    <button>Planifier</button>
+                </form>
+                <div id="meetings"></div>
+            </section>
+            <section>
+                <h2>Retours de l’encadrant</h2>
+                <form data-path="observations" data-role="TEACHER">
+                    <label>Type<select name="type"><option value="OBSERVATION">Observation</option>
+                        <option value="RECOMMENDATION">Recommandation</option></select></label>
+                    <label>Message<textarea name="content" required maxlength="3000"></textarea></label>
+                    <button>Publier</button>
+                </form>
+                <div id="observations"></div>
+            </section>
+        </div>
+    </div>
+</main>
+</body>
+</html>
