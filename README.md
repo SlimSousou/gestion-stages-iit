@@ -26,6 +26,14 @@ mvn test
 mvn package
 ```
 
+## Démonstration du suivi
+
+Lancer `mvn spring-boot:run "-Dspring-boot.run.profiles=demo"`, puis ouvrir [le suivi](http://localhost:8080/suivi.html). Choisir Encadrant, identifiant 1, et démarrer le stage. Passer ensuite à Étudiant, identifiant 1, année 2026-2027. Ce profil local utilise une base H2 en mémoire réinitialisée à chaque redémarrage. Le profil ordinaire conserve les données existantes.
+
+Le suivi utilise un profil déclaré sans authentification. Réserver ces parcours aux démonstrations locales. Le démarrage initialise deux étapes pour les stages sans étape. Ces choix P1 restent à valider ensemble.
+
+Consulter [le contrat REST du suivi](docs/API_SUIVI.md) et [la fiche de démonstration et de tests](docs/SUIVI.md).
+
 ## Base de données
 
 - Profil par défaut: H2 persistant dans `data/stages`; ce dossier est ignoré par Git.
