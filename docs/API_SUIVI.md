@@ -29,7 +29,7 @@ Chaque ligne autorise GET sans corps pour les deux profils concernés (200, tabl
 | S/observations | Encadrant | `{"type":"RECOMMENDATION","content":"Ajouter des tests"}` | createdAt |
 | S/milestones | GET seul | Aucun | id, title, sequenceOrder, dueDate, status, feedback |
 
-Les avancements et livrables exigent IN_PROGRESS. Le pourcentage facultatif est compris entre 0 et 100. Le lien HTTP(S) est limité à 2048 caractères, sans identifiants intégrés. Les titres et sujets sont limités à 160 caractères. Description de livrable et notes facultatives, 2000 caractères maximum. Texte d'avancement et contenu des observations limités à 3000. Le type accepte aussi OBSERVATION. Horodatages ISO-8601 en UTC.
+Les avancements et livrables exigent IN_PROGRESS. Le pourcentage facultatif est un entier entre 0 et 100. Un nombre décimal ou un statut numérique produit une réponse 400 sans écriture. Le lien HTTP(S) est limité à 2048 caractères, sans identifiants intégrés. Les titres et sujets sont limités à 160 caractères. Description de livrable et notes facultatives, 2000 caractères maximum. Texte d'avancement et contenu des observations limités à 3000. Le type accepte aussi OBSERVATION. Horodatages ISO-8601 en UTC.
 
 ## Décisions
 
