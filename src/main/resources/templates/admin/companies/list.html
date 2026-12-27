@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Entreprises</title></head>
+<body>
+<nav><a th:href="@{/}">Accueil</a> | <a th:href="@{/admin/students}">Étudiants</a> | <a th:href="@{/admin/teachers}">Enseignants</a> | <a th:href="@{/admin/companies}">Entreprises</a> | <a th:href="@{/admin/internships}">Stages</a></nav>
+<main><h1>Entreprises</h1><p th:if="${successMessage}" th:text="${successMessage}"></p><p th:if="${errorMessage}" th:text="${errorMessage}" role="alert"></p>
+<p><a th:href="@{/admin/companies/new}">Ajouter une entreprise</a></p>
+<table><thead><tr><th>Nom</th><th>Adresse</th><th>Email</th><th>Actions</th></tr></thead><tbody>
+<tr th:each="company : ${companies}"><td th:text="${company.name}"></td><td th:text="${company.address}"></td><td th:text="${company.contactEmail}"></td><td><a th:href="@{/admin/companies/{id}/edit(id=${company.id})}">Modifier</a><form th:action="@{/admin/companies/{id}/delete(id=${company.id})}" method="post"><button type="submit">Supprimer</button></form></td></tr>
+</tbody></table></main></body></html>

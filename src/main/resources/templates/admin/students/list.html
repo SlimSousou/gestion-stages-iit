@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Étudiants</title></head>
+<body>
+<nav><a th:href="@{/}">Accueil</a> | <a th:href="@{/admin/students}">Étudiants</a> | <a th:href="@{/admin/teachers}">Enseignants</a> | <a th:href="@{/admin/companies}">Entreprises</a> | <a th:href="@{/admin/internships}">Stages</a></nav>
+<main>
+<h1>Étudiants</h1>
+<p th:if="${successMessage}" th:text="${successMessage}"></p>
+<p th:if="${errorMessage}" th:text="${errorMessage}" role="alert"></p>
+<p><a th:href="@{/admin/students/new}">Ajouter un étudiant</a></p>
+<table><thead><tr><th>Matricule</th><th>Prénom</th><th>Nom</th><th>Email</th><th>Actions</th></tr></thead>
+<tbody><tr th:each="student : ${students}"><td th:text="${student.studentNumber}"></td><td th:text="${student.firstName}"></td><td th:text="${student.lastName}"></td><td th:text="${student.email}"></td>
+<td><a th:href="@{/admin/students/{id}/edit(id=${student.id})}">Modifier</a><form th:action="@{/admin/students/{id}/delete(id=${student.id})}" method="post"><button type="submit">Supprimer</button></form></td></tr></tbody></table>
+</main></body></html>

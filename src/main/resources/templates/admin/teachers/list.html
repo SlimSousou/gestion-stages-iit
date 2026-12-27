@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Enseignants</title></head>
+<body>
+<nav><a th:href="@{/}">Accueil</a> | <a th:href="@{/admin/students}">Étudiants</a> | <a th:href="@{/admin/teachers}">Enseignants</a> | <a th:href="@{/admin/companies}">Entreprises</a> | <a th:href="@{/admin/internships}">Stages</a></nav>
+<main><h1>Enseignants</h1><p th:if="${successMessage}" th:text="${successMessage}"></p><p th:if="${errorMessage}" th:text="${errorMessage}" role="alert"></p>
+<p><a th:href="@{/admin/teachers/new}">Ajouter un enseignant</a></p>
+<table><thead><tr><th>Prénom</th><th>Nom</th><th>Email</th><th>Actions</th></tr></thead><tbody>
+<tr th:each="teacher : ${teachers}"><td th:text="${teacher.firstName}"></td><td th:text="${teacher.lastName}"></td><td th:text="${teacher.email}"></td><td><a th:href="@{/admin/teachers/{id}/edit(id=${teacher.id})}">Modifier</a><form th:action="@{/admin/teachers/{id}/delete(id=${teacher.id})}" method="post"><button type="submit">Supprimer</button></form></td></tr>
+</tbody></table></main></body></html>
