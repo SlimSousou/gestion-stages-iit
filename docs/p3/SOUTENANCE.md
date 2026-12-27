@@ -96,7 +96,7 @@ docker compose -p $projet ps
 
 **Comment expliquez-vous une réponse 409 ?** Le serveur comprend la requête, mais l’état du dossier interdit l’action. Une clôture avant toutes les approbations en est un exemple.
 
-**Comment reproduire l’anomalie JSON ?** Comparer les tests de TrackingApiTests sur la révision de référence et le correctif #16. Une conversion précédait la validation. Les tests relisent aussi l’état pour exclure une écriture involontaire.
+**Comment reproduire l’anomalie JSON ?** Les deux nouveaux cas de TrackingApiTests échouaient avant le correctif #16. Ils passent sur le clone efef165. Une conversion précédait la validation. Les tests relisent aussi l’état pour exclure une écriture involontaire.
 
 **Que signifie UP ?** La route de santé répond. La preuve que le stockage fonctionne vient des écritures et relectures du test Compose.
 
@@ -105,9 +105,9 @@ docker compose -p $projet ps
 ## Checklist de livraison
 
 - [ ] **Slim** vérifie le parcours administratif et tranche avec Mohamed le besoin d’un formulaire de création de stage.
-- [ ] **Mohamed** vérifie l’état de #16, traite les retours et rattache les résultats à la révision présentée.
+- [ ] **Mohamed** rattache les résultats à la révision présentée et contrôle le démarrage du jeu de démonstration.
 - [ ] **Binôme** confirme P1 par écrit et compare le rapport aux consignes originales du professeur.
-- [ ] Relire les 17 pages et les six figures, confirmer les noms et compléter les mentions institutionnelles demandées.
+- [ ] Relire les 17 pages et les six figures, confirmer les noms et compléter les mentions institutionnelles demandées après vérification du modèle officiel (établissement, formation, groupe, module, enseignant et année universitaire).
 - [ ] Refaire le parcours sur base neuve, vérifier les ports et préparer une seconde prise indépendante.
 - [ ] Enregistrer les deux voix, vérifier le son, le texte, les transitions et l’absence d’informations privées.
 - [ ] Vérifier les liens du dépôt et de la vidéo, le PDF final et les permissions d’accès avant remise.

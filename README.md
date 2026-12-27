@@ -2,6 +2,15 @@
 
 Application Spring Boot avec administration SSR sous Spring MVC/Thymeleaf et suivi CSR par API REST.
 
+## Installation depuis un clone vierge
+
+```powershell
+git clone https://github.com/SlimSousou/gestion-stages-iit.git
+Set-Location gestion-stages-iit
+```
+
+Choisir une seule des deux procédures pour le port 8080. Pour une démonstration immédiate avec un dossier fictif, utiliser le profil demo ci-dessous. Pour vérifier la persistance, suivre la procédure PostgreSQL.
+
 ## Lancement local avec Docker Compose
 
 Avec Docker Desktop démarré en mode conteneurs Linux, exécuter depuis la racine du dépôt.
@@ -11,7 +20,7 @@ docker compose up --build -d --wait
 docker compose ps
 ```
 
-Ouvrir [l'accueil](http://localhost:8080/), [l'administration](http://localhost:8080/admin/internships) ou [le suivi](http://localhost:8080/suivi.html). La base PostgreSQL démarre vide. Le profil demo ci-dessous fournit un stage fictif en mémoire. Pour tester un stage avec PostgreSQL, voir [le guide Compose](docs/DOCKER.md).
+Ouvrir [l'accueil](http://localhost:8080/), [l'administration](http://localhost:8080/admin/internships) ou [le suivi](http://localhost:8080/suivi.html). La base PostgreSQL démarre vide. Les formulaires de fiches ne créent pas de stage. L’écran Stages permet de consulter et d’affecter un stage existant. Le profil demo ci-dessous fournit un stage fictif en mémoire. Pour tester un stage avec PostgreSQL, voir [le guide Compose](docs/DOCKER.md).
 
 Arrêter avec `docker compose down`. Le volume nommé pgdata conserve les données. Seule l'application est publiée sur la boucle locale. Les profils déclarés ne permettent pas une utilisation publique sécurisée.
 
@@ -70,7 +79,7 @@ Package racine: `tn.iit.stages`.
 - `service`: règles et cas d'usage métier.
 - `repository`: accès aux données Spring Data JPA.
 - `domain`: entités JPA et types métier.
-- `config`: configuration Spring partagée.
+- `src/main/resources/application*.properties` pour les paramètres des profils Spring.
 
 Les contrôleurs gèrent le protocole et la validation d'entrée; les services portent les règles métier; les repositories assurent la persistance. Les noms de classes et méthodes sont en anglais, tandis que l'interface utilisateur est en français.
 
@@ -89,9 +98,6 @@ Consulter [la matrice d’audit](docs/p3/AUDIT.md) pour les preuves par révisio
 - Les deux membres valident ensemble le modèle métier et les contrats partagés avant de développer les fonctionnalités.
 - Créer une branche par tâche (`feature/slim-...`, `feature/mohamed-...`), pousser la branche et ouvrir une Pull Request vers `main`. L'autre membre relit et vérifie les tests avant la fusion.
 
-Pour connecter le dépôt local à un dépôt GitHub créé par l'équipe:
+Le clone configure déjà origin. Créer une branche dédiée depuis main synchronisée, pousser cette branche et ouvrir une PR. Ne jamais pousser directement sur main.
 
-```powershell
-git remote add origin <URL_DU_DEPOT_GITHUB>
-git push -u origin main
-```
+Voir la [matrice de conformité](docs/p3/CONFORMITE.md) pour les preuves du clone vierge et les limites de livraison.

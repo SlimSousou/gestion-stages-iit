@@ -451,7 +451,7 @@ svg { display:block; width:100%; max-height:151mm }
 <div><b>Contexte • 1</b><span>Démarrage du contexte Spring Boot.</span></div>
 <div><b>API • 3 puis 5</b><span>Lecture par profil, historiques et erreurs. Les deux nouveaux tests isolent les conversions JSON décrites page 12.</span></div>
 <h2>Révisions effectivement exécutées</h2>
-<p>Le 27 décembre 2026, la révision intégrée a5903ed a réussi 20 tests sur H2 avec Maven et Java 21. Avant le correctif, les deux cas ajoutés à la suite API ont échoué sur les réponses 201 et 204. Le commit e36f3bf de la PR #16 a ensuite réussi les 22 tests sur Java 21 et les mêmes 22 pendant la construction Java 17. Aucun test ignoré dans ces deux exécutions.</p>
+<p>Le 27 décembre 2026, la révision intégrée a5903ed a réussi 20 tests sur H2 avec Maven et Java 21. Avant le correctif, les deux cas ajoutés à la suite API ont échoué sur les réponses 201 et 204. Le commit e36f3bf de la PR #16 a ensuite réussi les 22 tests sur Java 21 et les mêmes 22 pendant la construction Java 17. Sur un clone vierge de main à efef165, les 22 tests ont de nouveau réussi sous Java 21 puis dans la construction Java 17, sans test ignoré.</p>
 <p>Les tests transactionnels sont adaptés aux règles et à la relecture dans une unité de travail. La tenue des données au-delà du processus exige une autre expérience, décrite page suivante.</p>
 <footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 14 sur 17</span></footer>
 </section>
@@ -461,20 +461,20 @@ svg { display:block; width:100%; max-height:151mm }
 <strong>Hypothèse testée — les décisions restent consultables lorsque l’application et PostgreSQL sont recréés avec le même volume.</strong>
 <h2>Protocole reproductible</h2>
 <p>Le script tests/compose.ps1 choisit un nom de projet inédit. Il valide la configuration, lance les services, copie le jeu SQL dans PostgreSQL et l’exécute en transaction. Il recrée l’application afin que l’initialisation des étapes s’applique au stage inséré.</p>
-<p>Chrome ouvre l’administration et le suivi. L’enseignant démarre le stage, planifie une réunion, la marque tenue et publie deux retours. L’étudiant déclare son travail, dépose un lien et soumet le cadrage. L’enseignant demande une révision. Après nouvelle soumission, les deux étapes sont approuvées puis le stage est terminé.</p>
+<p>Chrome ouvre l’administration et le suivi. L’enseignant démarre le stage, planifie une réunion, la marque comme tenue et publie deux retours. L’étudiant déclare son travail, dépose un lien et soumet le cadrage. L’enseignant demande une révision. Après nouvelle soumission, les deux étapes sont approuvées puis le stage est terminé.</p>
 <p>Le script exécute ensuite down et up sans supprimer le volume. Les vérifications suivantes sont effectuées après rétablissement des deux services.</p>
 <div><b>État du dossier</b><span>COMPLETED dans le détail REST et présence du même statut sur la page des stages.</span></div>
 <div><b>Décisions</b><span>Deux étapes APPROVED après relecture de la collection des étapes.</span></div>
 <div><b>Traces étudiantes</b><span>Un avancement et un livrable dans les collections du stage.</span></div>
 <div><b>Suivi enseignant</b><span>Une réunion et deux retours conservés.</span></div>
 <h2>Interprétation</h2>
-<p>Le scénario Chrome a réussi sur H2 et sous Compose pour a5903ed et e36f3bf. Le contrôle de persistance PostgreSQL a réussi sur chacune de ces révisions. Le test vérifie les états et les nombres d’entrées. Il ne compare pas chaque champ ni le contenu de la ressource externe liée au livrable.</p>
+<p>Le scénario Chrome a réussi sur H2 et sous Compose pour a5903ed, e36f3bf et efef165. Le contrôle de persistance PostgreSQL a réussi sur chacune de ces révisions. Sur le clone neuf, un essai complémentaire dans Chrome a confirmé les trois CRUD administratifs et la réaffectation d’un enseignant par SSR, relue par REST. Le test automatisé vérifie les états et le nombre d’entrées. Il ne compare pas chaque champ ni le contenu de la ressource externe liée au livrable.</p>
 <footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 15 sur 17</span></footer>
 </section>
 <section>
 <header><span>15  /  Collaboration</span><span>Gestion des stages</span></header>
 <h1>Relier les contributions et les preuves</h1>
-<strong>La branche qui contient une fonctionnalité et la demande qui l’a intégrée peuvent porter des références différentes.</strong>
+<strong>Les commits de l’interface ont été intégrés par la PR #12 après ouverture du brouillon #11.</strong>
 <h2>Organisation du travail</h2>
 <p>Slim Sousou a pris en charge les fiches administratives, les affectations et les pages serveur. Mohamed Chebbi a développé le suivi, les routes REST et la page JavaScript. Le modèle partagé réunit ces travaux autour du stage. Les décisions de conception, la revue et la livraison finale restent des responsabilités communes.</p>
 <div><b>Socle et administration</b><span>Les PR #1 à #5 retracent le contrat initial et les fonctionnalités administratives. L’intégration de S1 apparaît aussi sur la branche de conception.</span></div>
@@ -483,7 +483,7 @@ svg { display:block; width:100%; max-height:151mm }
 <div><b>Déploiement</b><span>La PR #14 a ajouté la construction Docker, PostgreSQL et le scénario de persistance. Cette fusion correspond à a5903ed.</span></div>
 <div><b>Audit</b><span>La PR #16 isole le correctif de validation. Les chiffres de la page 14 distinguent ce correctif de la révision auditée.</span></div>
 <h2>Traçabilité et limites</h2>
-<p>Slim a effectué les fusions #9, #10, #12 et #14. Une fusion constatée ne prouve pas que toutes les décisions P1 ont été formellement approuvées. Aucun workflow GitHub Actions ni résultat de contrôle distant n’a été observé pendant cet audit. Les preuves de test sont les sorties locales de Maven, de Chrome et de Docker.</p>
+<p>Slim a effectué les fusions #9, #10, #12, #14, #16 et #18. Une fusion constatée ne prouve pas que toutes les décisions P1 ont été formellement approuvées. Aucun workflow GitHub Actions ni résultat de contrôle distant n’a été observé pendant cet audit. Les preuves de test sont les sorties locales de Maven, de Chrome et de Docker.</p>
 <footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 16 sur 17</span></footer>
 </section>
 <section>
@@ -498,7 +498,7 @@ svg { display:block; width:100%; max-height:151mm }
 <div><b>À examiner avec Slim</b><span>Déterminer si la création d’un stage depuis un formulaire est exigée. La démonstration actuelle part d’un stage chargé par le jeu SQL.</span></div>
 <div><b>Avant la soutenance</b><span>Vérifier la révision présentée, préparer une base isolée, relire les figures, enregistrer les deux voix et contrôler la lisibilité des écrans.</span></div>
 <h2>Sources du projet</h2>
-<p>Dépôt SlimSousou/gestion-stages-iit. Références de travail du 27 décembre 2026, a5903ed et e36f3bf. Le périmètre provient de PLAN_TRAVAIL.md et docs/CONTRAT_P1.md. Les figures reposent sur src/main/java/tn/iit/stages, les templates, suivi.js, Dockerfile et compose.yaml. Les essais sont décrits dans src/test, tests/tracking.cjs et tests/compose.ps1.</p>
+<p>Dépôt SlimSousou/gestion-stages-iit. Références de travail du 27 décembre 2026, a5903ed, e36f3bf et efef165. Le périmètre provient de PLAN_TRAVAIL.md et docs/CONTRAT_P1.md. Les figures reposent sur src/main/java/tn/iit/stages, les templates, suivi.js, Dockerfile et compose.yaml. Les essais sont décrits dans src/test, tests/tracking.cjs et tests/compose.ps1.</p>
 <aside>Le script vidéo, les questions et la liste de livraison sont fournis séparément dans SOUTENANCE.md.</aside>
 <footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 17 sur 17</span></footer>
 </section>
