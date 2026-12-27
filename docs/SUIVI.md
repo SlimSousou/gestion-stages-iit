@@ -52,7 +52,7 @@ mvn clean verify "-Dspring.datasource.url=jdbc:h2:mem:tracking;DB_CLOSE_DELAY=-1
 
 Les 13 tests historiques couvrent le contexte, le CRUD administratif, les affectations, les statistiques et les formulaires. Un test unitaire d'étape, trois tests transactionnels de suivi et trois tests MockMvc couvrent notamment les erreurs, les transitions et la lecture des ressources créées.
 
-Le scénario Chrome a été exécuté sur le JAR avec H2 en mémoire puis PostgreSQL 16 dans un conteneur éphémère. Pour PostgreSQL, le profil docker a créé le schéma, puis le jeu SQL de test a été chargé dans la base vide avant redémarrage. Les deux parcours ont abouti sur des fenêtres de 1280 et 375 pixels de large. La lecture SQL finale a confirmé deux approbations et le statut COMPLETED. La console signale le 404 volontaire sur l'étudiant inconnu et l'absence de favicon. Aucun Dockerfile ni fichier Compose dans le dépôt. Le lancement intégral sous Compose relève de P2.
+Le scénario Chrome a été exécuté sur le JAR avec H2 en mémoire puis PostgreSQL 16 dans un conteneur éphémère. Pour PostgreSQL, le profil docker a créé le schéma, puis le jeu SQL de test a été chargé dans la base vide avant redémarrage. Les deux parcours ont abouti sur des fenêtres de 1280 et 375 pixels de large. La lecture SQL finale a confirmé deux approbations et le statut COMPLETED. La console signale le 404 volontaire sur l'étudiant inconnu et l'absence de favicon. La procédure complète Spring Boot et PostgreSQL et son test de persistance sont décrits dans [le guide P2](DOCKER.md).
 
 Pour reproduire le scénario avec Chrome et Node.js, lancer d'abord un profil demo neuf, puis dans un autre terminal PowerShell, utiliser les commandes suivantes. Le test modifie le stage fictif jusqu'à sa clôture.
 
@@ -72,4 +72,4 @@ node tests/tracking.cjs 8080
 
 **Comment JPA conserve-t-il les décisions ?** Une entité chargée dans une transaction est suivie par Hibernate. Lors de la synchronisation, Hibernate écrit les modifications en base. Les nouvelles entrées passent par save ou par la cascade de persistance du stage.
 
-**Comment les changements sont-ils relus ?** Les issues #6, #7 et #8 suivent les branches M1, M2 et M3. Chaque PR dépend de la précédente. Après revue, intégrer dans cet ordre et vérifier la cible et le diff de chaque PR avant fusion. Aucun workflow GitHub Actions n'était configuré lors du contrôle. Les résultats Maven et Chrome sont locaux.
+**Comment les changements sont-ils relus ?** Les issues #6, #7 et #8 suivent les branches M1, M2 et M3. Slim a fusionné #9, #10 et #12 dans main. Le brouillon #11 ciblait M2 et a été fermé après vérification des mêmes commits dans #12. Aucun workflow GitHub Actions n'était configuré lors du contrôle. Les résultats Maven et Chrome sont locaux.

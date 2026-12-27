@@ -1,6 +1,20 @@
 # P1 - Modèle métier et contrat d'intégration
 
-**État : proposition à valider par Slim Sousou et Mohamed Chebbi avant la création des entités JPA et des endpoints métier.**
+**État du contrat proposé** — La validation conjointe reste à consigner. Les PR #9, #10 et #12 ont intégré le suivi dans main.
+
+## Vérification P2
+
+Les dix lignes du contrat REST ci-dessous correspondent aux méthodes de TrackingController. Les [DTO et exemples HTTP](API_SUIVI.md) précisent les champs et les erreurs. Le code actuel applique les choix suivants, à confirmer ensemble.
+
+| Point | Comportement intégré |
+| --- | --- |
+| Historique | Un stage par étudiant et année, année active de septembre à août UTC, paramètre academicYear facultatif |
+| Étapes | Cadrage et Rapport final obligatoires, échéances au début et à la fin du stage. Initialisation des stages sans étape au démarrage |
+| Livrables | Lien HTTP(S) validé comme URI puis conservé sous forme de texte |
+| Accès | Profil déclaré par X-Demo-Actor et contrôle de l'affectation. Aucune preuve d'identité, usage local uniquement |
+| Réunions | L'encadrant affecté peut planifier puis marquer comme tenue ou annulée une réunion planifiée sur un stage ouvert |
+
+Les deux PATCH proposés pour le cycle du stage et des réunions complètent le tableau initial. Les quatre GET individuels permettent de lire les ressources créées via Location. La soumission et l'examen modifient une étape existante et renvoient 200. La progression déclarée reste indépendante des approbations.
 
 Ce document fixe un vocabulaire et un contrat commun aux parcours SSR d'administration et REST/CSR de suivi. Les noms de classes, champs et routes sont en anglais; les libellés d'interface restent en français.
 
@@ -155,7 +169,7 @@ Les opérations d'administration restent d'abord dans les contrôleurs SSR. Elle
 
 ## Décisions à faire approuver
 
-Répondez à ces questions ensemble et mettez à jour ce document avant P2/fonctionnalités:
+Les deux membres restent responsables de confirmer ou corriger les choix relevés ci-dessus.
 
 1. Acceptez-vous un historique de plusieurs stages par étudiant, avec au plus un stage par année académique?
 2. Les étapes sont-elles un ensemble fixe initialisé pour chaque stage, ou l'administration peut-elle les configurer?

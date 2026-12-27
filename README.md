@@ -1,8 +1,21 @@
 # Gestion des stages
 
-Application Spring Boot de gestion des stages et de leur suivi. Le projet prépare deux interfaces: SSR avec Spring MVC/Thymeleaf et CSR consommant une API REST.
+Application Spring Boot avec administration SSR sous Spring MVC/Thymeleaf et suivi CSR par API REST.
 
-## Prérequis
+## Lancement local avec Docker Compose
+
+Avec Docker Desktop démarré en mode conteneurs Linux, exécuter depuis la racine du dépôt.
+
+```powershell
+docker compose up --build -d --wait
+docker compose ps
+```
+
+Ouvrir [l'accueil](http://localhost:8080/), [l'administration](http://localhost:8080/admin/internships) ou [le suivi](http://localhost:8080/suivi.html). La base PostgreSQL démarre vide. Le profil demo ci-dessous fournit un stage fictif en mémoire. Pour tester un stage avec PostgreSQL, voir [le guide Compose](docs/DOCKER.md).
+
+Arrêter avec `docker compose down`. Le volume nommé pgdata conserve les données. Seule l'application est publiée sur la boucle locale. Les profils déclarés ne permettent pas une utilisation publique sécurisée.
+
+## Prérequis pour le lancement hors Docker
 
 - Java 17 ou supérieur
 - Maven 3.6.3 ou supérieur
@@ -61,7 +74,7 @@ Package racine: `tn.iit.stages`.
 
 Les contrôleurs gèrent le protocole et la validation d'entrée; les services portent les règles métier; les repositories assurent la persistance. Les noms de classes et méthodes sont en anglais, tandis que l'interface utilisateur est en français.
 
-Le modèle métier et les contrats partagés SSR/REST proposés pour validation sont décrits dans [docs/CONTRAT_P1.md](docs/CONTRAT_P1.md). Les entités JPA métier ne doivent être créées qu'après accord des deux membres sur ces contrats.
+Le modèle métier et les contrats partagés SSR/REST proposés pour validation sont décrits dans [docs/CONTRAT_P1.md](docs/CONTRAT_P1.md). La section de vérification P2 distingue le comportement intégré des choix restant à valider en binôme.
 
 ## Travail à deux et GitHub
 
