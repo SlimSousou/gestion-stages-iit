@@ -76,6 +76,12 @@ Les contrôleurs gèrent le protocole et la validation d'entrée; les services p
 
 Le modèle métier et les contrats partagés SSR/REST proposés pour validation sont décrits dans [docs/CONTRAT_P1.md](docs/CONTRAT_P1.md). La section de vérification P2 distingue le comportement intégré des choix restant à valider en binôme.
 
+## Rapport et soutenance
+
+Le [rapport commun de 17 pages](docs/p3/RAPPORT.pdf) est un brouillon à relire en binôme. La [source HTML](docs/p3/RAPPORT.html) contient les six diagrammes SVG. Pour régénérer le PDF, ouvrir le fichier local dans Chrome et imprimer en A4 à 100 %, sans marges ni en-têtes du navigateur, avec les arrière-plans.
+
+Consulter [la matrice d’audit](docs/p3/AUDIT.md) pour les preuves par révision et [le script de soutenance](docs/p3/SOUTENANCE.md) pour la vidéo, les questions et la checklist.
+
 ## Travail à deux et GitHub
 
 - Slim Sousou: parcours d'administration SSR, gestion des étudiants/enseignants/entreprises, affectations et consultation/statistiques.
