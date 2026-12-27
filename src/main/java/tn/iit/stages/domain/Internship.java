@@ -16,6 +16,11 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.CascadeType;
+import tn.iit.stages.service.exception.BusinessRuleViolationException;
 
 @Entity
 @Table(name = "internships", uniqueConstraints = {
@@ -64,6 +69,9 @@ public class Internship {
 	@JoinColumn(name = "teacher_id")
 	private Teacher teacher;
 
+	@OneToMany(mappedBy = "internship", cascade = CascadeType.PERSIST)
+	private List<Milestone> milestones = new ArrayList<>();
+
 	protected Internship() {
 	}
 
@@ -75,6 +83,28 @@ public class Internship {
 		this.endDate = endDate;
 		this.student = student;
 		this.company = company;
+		initializeMilestones();
+	}
+
+	public void initializeMilestones() {
+		if (milestones.isEmpty()) {
+			milestones.add(new Milestone(this, "Cadrage", 1, startDate));
+			milestones.add(new Milestone(this, "Rapport final", 2, endDate));
+		}
+	}
+
+	public void transitionTo(InternshipStatus next) {
+		boolean allowed = switch (status) {
+			case PLANNED -> next == InternshipStatus.IN_PROGRESS || next == InternshipStatus.CANCELLED;
+			case IN_PROGRESS -> next == InternshipStatus.CANCELLED ||
+					(next == InternshipStatus.COMPLETED && !milestones.isEmpty()
+							&& milestones.stream().allMatch(m -> m.getStatus() == MilestoneStatus.APPROVED));
+			default -> false;
+		};
+		if (!allowed) {
+			throw new BusinessRuleViolationException("Transition impossible. Vérifiez le statut et les étapes.");
+		}
+		status = next;
 	}
 
 	public void assignTeacher(Teacher teacher) {
