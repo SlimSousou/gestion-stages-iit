@@ -85,7 +85,8 @@ public class InternshipService {
 
 	@Transactional
 	public Internship assignTeacher(Long internshipId, Long teacherId) {
-		Internship internship = findById(internshipId);
+		Internship internship = internshipRepository.findForUpdateById(internshipId)
+				.orElseThrow(() -> new ResourceNotFoundException("Internship", internshipId));
 		Teacher teacher = teacherRepository.findById(teacherId)
 				.orElseThrow(() -> new ResourceNotFoundException("Teacher", teacherId));
 		internship.assignTeacher(teacher);

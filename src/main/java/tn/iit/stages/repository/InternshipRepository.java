@@ -8,6 +8,11 @@ import tn.iit.stages.domain.InternshipStatus;
 
 public interface InternshipRepository extends JpaRepository<Internship, Long> {
 
+	@org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+	java.util.Optional<Internship> findForUpdateById(Long id);
+
+	List<Internship> findByMilestonesIsEmpty();
+
 	@EntityGraph(attributePaths = { "student", "company", "teacher" })
 	List<Internship> findAllByOrderByAcademicYearDescStartDateAsc();
 
