@@ -8,8 +8,12 @@
 <body>
     <main>
         <h1>Gestion des stages</h1>
-        <p>Le socle de l'application est opérationnel.</p>
-        <p><a th:href="@{/admin/internships}">Administration des stages</a></p>
+        <nav>
+            <a th:href="@{/admin/students}">Étudiants</a> |
+            <a th:href="@{/admin/teachers}">Enseignants</a> |
+            <a th:href="@{/admin/companies}">Entreprises</a> |
+            <a th:href="@{/admin/internships}">Stages</a>
+        </nav>
         <p>État de l'API : <a href="/api/health">/api/health</a></p>
     </main>
 </body>

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Étudiant</title></head>
+<body>
+<nav><a th:href="@{/admin/students}">Retour aux étudiants</a></nav>
+<main><h1 th:text="${studentId == null} ? 'Nouvel étudiant' : 'Modifier l\'étudiant'"></h1>
+<p th:if="${#fields.hasErrors('studentForm.*')}" role="alert">Veuillez corriger les erreurs du formulaire.</p>
+<form th:object="${studentForm}" th:action="${studentId == null} ? @{/admin/students} : @{/admin/students/{id}(id=${studentId})}" method="post">
+<label>Matricule</label><input th:field="*{studentNumber}"><span th:errors="*{studentNumber}"></span>
+<label>Prénom</label><input th:field="*{firstName}"><span th:errors="*{firstName}"></span>
+<label>Nom</label><input th:field="*{lastName}"><span th:errors="*{lastName}"></span>
+<label>Email</label><input type="email" th:field="*{email}"><span th:errors="*{email}"></span>
+<ul th:if="${#fields.hasGlobalErrors()}"><li th:each="err : ${#fields.globalErrors()}" th:text="${err}"></li></ul>
+<button type="submit">Enregistrer</button></form></main></body></html>

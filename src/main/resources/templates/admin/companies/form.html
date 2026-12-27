@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Entreprise</title></head>
+<body><nav><a th:href="@{/admin/companies}">Retour aux entreprises</a></nav>
+<main><h1 th:text="${companyId == null} ? 'Nouvelle entreprise' : 'Modifier l\'entreprise'"></h1>
+<p th:if="${#fields.hasErrors('companyForm.*')}" role="alert">Veuillez corriger les erreurs du formulaire.</p>
+<form th:object="${companyForm}" th:action="${companyId == null} ? @{/admin/companies} : @{/admin/companies/{id}(id=${companyId})}" method="post">
+<label>Nom</label><input th:field="*{name}"><span th:errors="*{name}"></span>
+<label>Adresse</label><input th:field="*{address}"><span th:errors="*{address}"></span>
+<label>Email de contact</label><input type="email" th:field="*{contactEmail}"><span th:errors="*{contactEmail}"></span>
+<ul th:if="${#fields.hasGlobalErrors()}"><li th:each="err : ${#fields.globalErrors()}" th:text="${err}"></li></ul>
+<button type="submit">Enregistrer</button></form></main></body></html>
