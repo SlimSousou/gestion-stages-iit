@@ -23,6 +23,7 @@ import tn.iit.stages.service.exception.ResourceNotFoundException;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
@@ -53,17 +54,43 @@ class InternshipAssignmentIntegrationTests {
 		Company company = companyService.create("Analytical Engines", null, null);
 
 		Internship internship = createInternship(student, company, "2026-2027");
+		Internship laterInternship = createInternship(student, company, "2027-2028");
 
 		assertThat(internship.getId()).isNotNull();
 		assertThat(internship.getStatus()).isEqualTo(InternshipStatus.PLANNED);
 		assertThat(internship.getTeacher()).isNull();
 		assertThat(internshipService.findByStudent(student.getId()))
-				.extracting(Internship::getId).containsExactly(internship.getId());
+				.extracting(Internship::getId).containsExactlyInAnyOrder(internship.getId(), laterInternship.getId());
 
 		Internship assigned = internshipService.assignTeacher(internship.getId(), teacher.getId());
 		assertThat(assigned.getTeacher().getId()).isEqualTo(teacher.getId());
+		assertThat(assigned.getStudent().getAssignedTeacher().getId()).isEqualTo(teacher.getId());
+		assertThat(internshipService.findById(laterInternship.getId()).getTeacher().getId()).isEqualTo(teacher.getId());
 		assertThat(internshipService.findByTeacher(teacher.getId()))
-				.extracting(Internship::getId).containsExactly(internship.getId());
+				.extracting(Internship::getId).containsExactlyInAnyOrder(internship.getId(), laterInternship.getId());
+	}
+
+	@Test
+	void administratorCanAssignTeacherFromStudentPageAndBeforeAnyInternshipExists() throws Exception {
+		Student student = createStudent("ST-106", "student106@example.com");
+		Teacher teacher = teacherService.create("Margaret", "Hamilton", "margaret@example.com");
+		Company company = companyService.create("Moon Software", null, null);
+		Internship internship = createInternship(student, company, "2026-2027");
+
+		mockMvc.perform(post("/admin/students/{id}/assign-teacher", student.getId())
+				.param("teacherId", teacher.getId().toString()))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/admin/students"));
+
+		Internship assigned = internshipService.findById(internship.getId());
+		assertThat(assigned.getStudent().getId()).isEqualTo(student.getId());
+		assertThat(assigned.getStudent().getAssignedTeacher().getId()).isEqualTo(teacher.getId());
+		assertThat(assigned.getTeacher().getId()).isEqualTo(teacher.getId());
+
+		Student studentWithoutInternship = createStudent("ST-107", "student107@example.com");
+		Student assignedWithoutStage = studentService.assignTeacher(studentWithoutInternship.getId(), teacher.getId());
+		assertThat(assignedWithoutStage.getAssignedTeacher().getId()).isEqualTo(teacher.getId());
+		assertThat(internshipService.findByStudent(studentWithoutInternship.getId())).isEmpty();
 	}
 
 	@Test

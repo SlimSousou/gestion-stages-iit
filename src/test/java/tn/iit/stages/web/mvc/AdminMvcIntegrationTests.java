@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +14,11 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+import tn.iit.stages.domain.Internship;
+import tn.iit.stages.service.CompanyService;
+import tn.iit.stages.service.InternshipService;
+import tn.iit.stages.service.StudentService;
+import tn.iit.stages.service.TeacherService;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -21,6 +27,18 @@ class AdminMvcIntegrationTests {
 
 	@Autowired
 	private MockMvc mockMvc;
+
+	@Autowired
+	private StudentService studentService;
+
+	@Autowired
+	private TeacherService teacherService;
+
+	@Autowired
+	private CompanyService companyService;
+
+	@Autowired
+	private InternshipService internshipService;
 
 	@Test
 	void administrationPagesAreRendered() throws Exception {
@@ -62,6 +80,33 @@ class AdminMvcIntegrationTests {
 				.andExpect(status().isOk())
 				.andExpect(view().name("admin/students/form"))
 				.andExpect(model().attributeHasErrors("studentForm"));
+	}
+
+	@Test
+	void administratorCanCreateStageAndAssignTeacherToStudent() throws Exception {
+		mockMvc.perform(get("/admin/internships/new"))
+				.andExpect(status().isOk())
+				.andExpect(view().name("admin/internships/form"));
+
+		var student = studentService.create("ST-301", "Maya", "Ahmed", "maya@example.org");
+		var teacher = teacherService.create("Karim", "Ben Salem", "karim@example.org");
+		var company = companyService.create("Tech Horizon", "Sousse", "tech@example.org");
+
+		mockMvc.perform(post("/admin/internships")
+				.param("studentId", student.getId().toString())
+				.param("companyId", company.getId().toString())
+				.param("teacherId", teacher.getId().toString())
+				.param("title", "Application commerciale")
+				.param("academicYear", "2026-2027")
+				.param("startDate", "2027-01-10")
+				.param("endDate", "2027-06-30"))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/admin/internships"));
+
+		Internship stage = internshipService.findByStudent(student.getId()).get(0);
+		assertThat(stage.getTitle()).isEqualTo("Application commerciale");
+		assertThat(stage.getStudent().getAssignedTeacher().getId()).isEqualTo(teacher.getId());
+		assertThat(stage.getTeacher().getId()).isEqualTo(teacher.getId());
 	}
 
 	@Test

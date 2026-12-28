@@ -16,7 +16,7 @@ public record InternshipResponse(Long id, String title, String academicYear, Loc
 	public static InternshipResponse from(Internship stage) {
 		var s = stage.getStudent();
 		var c = stage.getCompany();
-		var t = stage.getTeacher();
+		var t = s.getAssignedTeacher() != null ? s.getAssignedTeacher() : stage.getTeacher();
 		return new InternshipResponse(stage.getId(), stage.getTitle(), stage.getAcademicYear(),
 				stage.getStartDate(), stage.getEndDate(), stage.getStatus(),
 				new Person(s.getId(), s.getFirstName(), s.getLastName(), s.getEmail()),

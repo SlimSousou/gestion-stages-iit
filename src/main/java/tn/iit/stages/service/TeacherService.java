@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import tn.iit.stages.domain.Teacher;
 import tn.iit.stages.repository.InternshipRepository;
 import tn.iit.stages.repository.TeacherRepository;
+import tn.iit.stages.repository.StudentRepository;
 import tn.iit.stages.service.exception.DuplicateResourceException;
 import tn.iit.stages.service.exception.ResourceInUseException;
 import tn.iit.stages.service.exception.ResourceNotFoundException;
@@ -16,10 +17,13 @@ public class TeacherService {
 
 	private final TeacherRepository teacherRepository;
 	private final InternshipRepository internshipRepository;
+	private final StudentRepository studentRepository;
 
-	public TeacherService(TeacherRepository teacherRepository, InternshipRepository internshipRepository) {
+	public TeacherService(TeacherRepository teacherRepository, InternshipRepository internshipRepository,
+			StudentRepository studentRepository) {
 		this.teacherRepository = teacherRepository;
 		this.internshipRepository = internshipRepository;
+		this.studentRepository = studentRepository;
 	}
 
 	public List<Teacher> findAll() {
@@ -51,7 +55,7 @@ public class TeacherService {
 
 	@Transactional
 	public void delete(Long id) {
-		if (internshipRepository.existsByTeacher_Id(id)) {
+		if (internshipRepository.existsByTeacher_Id(id) || studentRepository.existsByAssignedTeacher_Id(id)) {
 			throw new ResourceInUseException("Teacher is supervising internships");
 		}
 		teacherRepository.delete(findById(id));

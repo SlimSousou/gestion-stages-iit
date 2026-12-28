@@ -1,12 +1,78 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Enseignant</title></head>
-<body><nav><a th:href="@{/admin/teachers}">Retour aux enseignants</a></nav>
-<main><h1 th:text="${teacherId == null} ? 'Nouvel enseignant' : 'Modifier l\'enseignant'"></h1>
-<p th:if="${#fields.hasErrors('teacherForm.*')}" role="alert">Veuillez corriger les erreurs du formulaire.</p>
-<form th:object="${teacherForm}" th:action="${teacherId == null} ? @{/admin/teachers} : @{/admin/teachers/{id}(id=${teacherId})}" method="post">
-<label>Prénom</label><input th:field="*{firstName}"><span th:errors="*{firstName}"></span>
-<label>Nom</label><input th:field="*{lastName}"><span th:errors="*{lastName}"></span>
-<label>Email</label><input type="email" th:field="*{email}"><span th:errors="*{email}"></span>
-<ul th:if="${#fields.hasGlobalErrors()}"><li th:each="err : ${#fields.globalErrors()}" th:text="${err}"></li></ul>
-<button type="submit">Enregistrer</button></form></main></body></html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Enseignant</title>
+    <link rel="stylesheet" th:href="@{/app.css}">
+</head>
+
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand"><span class="brand-mark">GS</span>
+                <div class="brand-text"><strong>Gestion stages</strong><small>Portail universitaire</small></div>
+            </div>
+            <nav class="nav-list"><a class="nav-link" th:href="@{/}"><span
+                        class="nav-icon">01</span><span>Accueil</span></a><a class="nav-link"
+                    th:href="@{/admin/students}"><span class="nav-icon">02</span><span>Étudiants</span></a><a
+                    class="nav-link active" th:href="@{/admin/teachers}"><span
+                        class="nav-icon">03</span><span>Enseignants</span></a><a class="nav-link"
+                    th:href="@{/admin/companies}"><span class="nav-icon">04</span><span>Entreprises</span></a><a
+                    class="nav-link" th:href="@{/admin/internships}"><span
+                        class="nav-icon">05</span><span>Stages</span></a></nav>
+        </aside>
+        <div class="app-main">
+            <header class="topbar">
+                <div><span class="topbar-kicker">Enseignants</span><span class="topbar-title">Fiche encadrant</span>
+                </div><a class="btn btn-outline btn-sm" th:href="@{/admin/teachers}">Retour à la liste</a>
+            </header>
+            <main class="content">
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">Profil enseignant</p>
+                        <h1 th:text="${teacherId == null} ? 'Nouvel enseignant' : 'Modifier l\'enseignant'"></h1>
+                    </div>
+                </div>
+                <p class="notice notice-error" th:if="${#fields.hasErrors('teacherForm.*')}" role="alert">Veuillez
+                    corriger les erreurs du formulaire.</p>
+                <section class="panel">
+                    <div class="panel-body">
+                        <div class="form-layout">
+                            <form th:object="${teacherForm}"
+                                th:action="${teacherId == null} ? @{/admin/teachers} : @{/admin/teachers/{id}(id=${teacherId})}"
+                                method="post">
+                                <div class="form-grid">
+                                    <div class="field"><label for="firstName">Prénom</label><input id="firstName"
+                                            th:field="*{firstName}"><span class="field-error"
+                                            th:errors="*{firstName}"></span></div>
+                                    <div class="field"><label for="lastName">Nom</label><input id="lastName"
+                                            th:field="*{lastName}"><span class="field-error"
+                                            th:errors="*{lastName}"></span></div>
+                                    <div class="field full"><label for="email">Adresse email</label><input id="email"
+                                            type="email" th:field="*{email}"><span class="field-error"
+                                            th:errors="*{email}"></span></div>
+                                    <div class="field full">
+                                        <ul class="field-error-list" th:if="${#fields.hasGlobalErrors()}">
+                                            <li th:each="err : ${#fields.globalErrors()}" th:text="${err}"></li>
+                                        </ul>
+                                    </div>
+                                    <div class="field full"><button class="btn btn-primary" type="submit">Enregistrer
+                                            l'encadrant</button></div>
+                                </div>
+                            </form>
+                            <aside class="form-aside">
+                                <h3>Encadrement</h3>
+                                <p>L'adresse email doit être unique. Elle identifie l'encadrant dans les affectations et
+                                    la prise en charge du suivi.</p>
+                            </aside>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+</body>
+
+</html>

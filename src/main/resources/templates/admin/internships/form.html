@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Créer un stage</title>
+    <link rel="stylesheet" th:href="@{/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand"><span class="brand-mark">GS</span><div class="brand-text"><strong>Gestion stages</strong><small>Portail universitaire</small></div></div>
+        <nav class="nav-list"><a class="nav-link" th:href="@{/}"><span class="nav-icon">01</span><span>Accueil</span></a><a class="nav-link" th:href="@{/admin/students}"><span class="nav-icon">02</span><span>Étudiants</span></a><a class="nav-link" th:href="@{/admin/teachers}"><span class="nav-icon">03</span><span>Enseignants</span></a><a class="nav-link" th:href="@{/admin/companies}"><span class="nav-icon">04</span><span>Entreprises</span></a><a class="nav-link active" th:href="@{/admin/internships}"><span class="nav-icon">05</span><span>Stages</span></a></nav>
+    </aside>
+    <div class="app-main">
+        <header class="topbar"><div><span class="topbar-kicker">Stages</span><span class="topbar-title">Créer un stage</span></div><a class="btn btn-outline btn-sm" th:href="@{/admin/internships}">Retour aux stages</a></header>
+        <main class="content">
+            <div class="page-heading"><div><p class="eyebrow">Nouveau dossier</p><h1>Créer un stage pour un étudiant</h1><p>Renseignez les références pédagogiques et le partenaire d'accueil.</p></div></div>
+            <p class="notice notice-error" th:if="${#fields.hasErrors('internshipForm.*')}" role="alert">Veuillez corriger les informations du stage.</p>
+            <section class="panel"><div class="panel-body"><div class="form-layout">
+                <form th:object="${internshipForm}" th:action="@{/admin/internships}" method="post">
+                    <div class="form-grid">
+                        <div class="field"><label for="studentId">Étudiant</label><select id="studentId" th:field="*{studentId}" required><option value="">Choisir un étudiant</option><option th:each="student : ${students}" th:value="${student.id}" th:text="${student.firstName + ' ' + student.lastName + ' (' + student.studentNumber + ')'}"></option></select><span class="field-error" th:errors="*{studentId}"></span></div>
+                        <div class="field"><label for="companyId">Entreprise d'accueil</label><select id="companyId" th:field="*{companyId}" required><option value="">Choisir une entreprise</option><option th:each="company : ${companies}" th:value="${company.id}" th:text="${company.name}"></option></select><span class="field-error" th:errors="*{companyId}"></span></div>
+                        <div class="field full"><label for="title">Titre du stage</label><input id="title" th:field="*{title}" maxlength="160" placeholder="Ex. Développement d'une application web"><span class="field-error" th:errors="*{title}"></span></div>
+                        <div class="field"><label for="academicYear">Année universitaire</label><input id="academicYear" th:field="*{academicYear}" pattern="[0-9]{4}-[0-9]{4}" placeholder="2026-2027"><span class="field-error" th:errors="*{academicYear}"></span></div>
+                        <div class="field"><label for="teacherId">Enseignant encadrant</label><select id="teacherId" th:field="*{teacherId}"><option value="">Affecter plus tard</option><option th:each="teacher : ${teachers}" th:value="${teacher.id}" th:text="${teacher.firstName + ' ' + teacher.lastName}"></option></select></div>
+                        <div class="field"><label for="startDate">Date de début</label><input id="startDate" type="date" th:field="*{startDate}"><span class="field-error" th:errors="*{startDate}"></span></div>
+                        <div class="field"><label for="endDate">Date de fin</label><input id="endDate" type="date" th:field="*{endDate}"><span class="field-error" th:errors="*{endDate}"></span></div>
+                        <div class="field full" th:if="${#fields.hasGlobalErrors()}"><ul class="field-error-list"><li th:each="err : ${#fields.globalErrors()}" th:text="${err}"></li></ul></div>
+                        <div class="field full"><button class="btn btn-primary" type="submit">Créer le stage</button></div>
+                    </div>
+                </form>
+                <aside class="form-aside"><h3>Règle d'affectation</h3><p>L'enseignant est affecté à l'étudiant. Cette affectation est reprise sur tous les stages actuels de l'étudiant.</p></aside>
+            </div></div></section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

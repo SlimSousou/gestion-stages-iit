@@ -1,14 +1,109 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Étudiants</title></head>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Étudiants</title>
+    <link rel="stylesheet" th:href="@{/app.css}">
+</head>
+
 <body>
-<nav><a th:href="@{/}">Accueil</a> | <a th:href="@{/admin/students}">Étudiants</a> | <a th:href="@{/admin/teachers}">Enseignants</a> | <a th:href="@{/admin/companies}">Entreprises</a> | <a th:href="@{/admin/internships}">Stages</a></nav>
-<main>
-<h1>Étudiants</h1>
-<p th:if="${successMessage}" th:text="${successMessage}"></p>
-<p th:if="${errorMessage}" th:text="${errorMessage}" role="alert"></p>
-<p><a th:href="@{/admin/students/new}">Ajouter un étudiant</a></p>
-<table><thead><tr><th>Matricule</th><th>Prénom</th><th>Nom</th><th>Email</th><th>Actions</th></tr></thead>
-<tbody><tr th:each="student : ${students}"><td th:text="${student.studentNumber}"></td><td th:text="${student.firstName}"></td><td th:text="${student.lastName}"></td><td th:text="${student.email}"></td>
-<td><a th:href="@{/admin/students/{id}/edit(id=${student.id})}">Modifier</a><form th:action="@{/admin/students/{id}/delete(id=${student.id})}" method="post"><button type="submit">Supprimer</button></form></td></tr></tbody></table>
-</main></body></html>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand"><span class="brand-mark">GS</span>
+                <div class="brand-text"><strong>Gestion stages</strong><small>Portail universitaire</small></div>
+            </div>
+            <nav class="nav-list"><a class="nav-link" th:href="@{/}"><span
+                        class="nav-icon">01</span><span>Accueil</span></a><a class="nav-link active"
+                    th:href="@{/admin/students}"><span class="nav-icon">02</span><span>Étudiants</span></a><a
+                    class="nav-link" th:href="@{/admin/teachers}"><span
+                        class="nav-icon">03</span><span>Enseignants</span></a><a class="nav-link"
+                    th:href="@{/admin/companies}"><span class="nav-icon">04</span><span>Entreprises</span></a><a
+                    class="nav-link" th:href="@{/admin/internships}"><span
+                        class="nav-icon">05</span><span>Stages</span></a><a class="nav-link" href="/suivi.html"><span
+                        class="nav-icon">06</span><span>Suivi</span></a></nav>
+            <div class="sidebar-footer">IIT · Portail pédagogique</div>
+        </aside>
+        <div class="app-main">
+            <header class="topbar">
+                <div><span class="topbar-kicker">Administration</span><span class="topbar-title">Répertoire
+                        académique</span></div><span class="status-pill"><span class="status-dot"></span>Application
+                    active</span>
+            </header>
+            <main class="content">
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">Répertoire</p>
+                        <h1>Étudiants</h1>
+                        <p>Gérez les matricules, coordonnées et profils stagiaires.</p>
+                    </div><a class="btn btn-primary" th:href="@{/admin/students/new}">+ Ajouter un étudiant</a>
+                </div>
+                <p class="notice" th:if="${successMessage}" th:text="${successMessage}"></p>
+                <p class="notice notice-error" th:if="${errorMessage}" th:text="${errorMessage}" role="alert"></p>
+                <section class="panel">
+                    <div class="panel-header">
+                        <h2>Liste des étudiants</h2><span class="badge" th:text="${students.size()} + ' profil(s)'">0
+                            profils</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Étudiant</th>
+                                    <th>Matricule</th>
+                                    <th>Email</th>
+                                    <th><span class="muted">Actions</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${#lists.isEmpty(students)}">
+                                    <td colspan="4">
+                                        <div class="empty">
+                                            <div><strong>Aucun étudiant</strong><span>Ajoutez le premier profil pour
+                                                    commencer.</span></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr th:each="student : ${students}">
+                                    <td>
+                                        <div class="person"><span class="avatar"
+                                                th:text="${#strings.substring(student.firstName,0,1) + #strings.substring(student.lastName,0,1)}">EE</span><strong
+                                                th:text="${student.firstName + ' ' + student.lastName}"></strong></div>
+                                    </td>
+                                    <td><span class="badge" th:text="${student.studentNumber}"></span></td>
+                                    <td th:text="${student.email}"></td>
+                                    <td>
+                                        <form th:action="@{/admin/students/{id}/assign-teacher(id=${student.id})}"
+                                            method="post" class="student-assignment-form">
+                                            <label th:for="|teacher-${student.id}|" class="muted">Enseignant affecté</label>
+                                            <span class="badge" th:if="${student.assignedTeacher != null}"
+                                                th:text="${student.assignedTeacher.firstName + ' ' + student.assignedTeacher.lastName}"></span>
+                                            <span class="badge badge-warning" th:if="${student.assignedTeacher == null}">Sans encadrant</span>
+                                            <select name="teacherId" th:id="|teacher-${student.id}|" required>
+                                                <option value="">Choisir un enseignant</option>
+                                                <option th:each="teacher : ${teachers}" th:value="${teacher.id}"
+                                                    th:selected="${student.assignedTeacher != null and student.assignedTeacher.id == teacher.id}"
+                                                    th:text="${teacher.firstName + ' ' + teacher.lastName}"></option>
+                                            </select>
+                                            <button class="btn btn-outline btn-sm" type="submit">Affecter à l'étudiant</button>
+                                        </form>
+                                        <div class="actions"><a class="btn btn-outline btn-sm"
+                                                th:href="@{/admin/students/{id}/edit(id=${student.id})}">Modifier</a>
+                                            <form class="inline-form"
+                                                th:action="@{/admin/students/{id}/delete(id=${student.id})}"
+                                                method="post"><button class="btn btn-danger btn-sm"
+                                                    type="submit">Supprimer</button></form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+</body>
+
+</html>

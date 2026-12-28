@@ -1,12 +1,78 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Entreprise</title></head>
-<body><nav><a th:href="@{/admin/companies}">Retour aux entreprises</a></nav>
-<main><h1 th:text="${companyId == null} ? 'Nouvelle entreprise' : 'Modifier l\'entreprise'"></h1>
-<p th:if="${#fields.hasErrors('companyForm.*')}" role="alert">Veuillez corriger les erreurs du formulaire.</p>
-<form th:object="${companyForm}" th:action="${companyId == null} ? @{/admin/companies} : @{/admin/companies/{id}(id=${companyId})}" method="post">
-<label>Nom</label><input th:field="*{name}"><span th:errors="*{name}"></span>
-<label>Adresse</label><input th:field="*{address}"><span th:errors="*{address}"></span>
-<label>Email de contact</label><input type="email" th:field="*{contactEmail}"><span th:errors="*{contactEmail}"></span>
-<ul th:if="${#fields.hasGlobalErrors()}"><li th:each="err : ${#fields.globalErrors()}" th:text="${err}"></li></ul>
-<button type="submit">Enregistrer</button></form></main></body></html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Entreprise</title>
+    <link rel="stylesheet" th:href="@{/app.css}">
+</head>
+
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand"><span class="brand-mark">GS</span>
+                <div class="brand-text"><strong>Gestion stages</strong><small>Portail universitaire</small></div>
+            </div>
+            <nav class="nav-list"><a class="nav-link" th:href="@{/}"><span
+                        class="nav-icon">01</span><span>Accueil</span></a><a class="nav-link"
+                    th:href="@{/admin/students}"><span class="nav-icon">02</span><span>Étudiants</span></a><a
+                    class="nav-link" th:href="@{/admin/teachers}"><span
+                        class="nav-icon">03</span><span>Enseignants</span></a><a class="nav-link active"
+                    th:href="@{/admin/companies}"><span class="nav-icon">04</span><span>Entreprises</span></a><a
+                    class="nav-link" th:href="@{/admin/internships}"><span
+                        class="nav-icon">05</span><span>Stages</span></a></nav>
+        </aside>
+        <div class="app-main">
+            <header class="topbar">
+                <div><span class="topbar-kicker">Entreprises</span><span class="topbar-title">Fiche partenaire</span>
+                </div><a class="btn btn-outline btn-sm" th:href="@{/admin/companies}">Retour à la liste</a>
+            </header>
+            <main class="content">
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">Partenaire d'accueil</p>
+                        <h1 th:text="${companyId == null} ? 'Nouvelle entreprise' : 'Modifier l\'entreprise'"></h1>
+                    </div>
+                </div>
+                <p class="notice notice-error" th:if="${#fields.hasErrors('companyForm.*')}" role="alert">Veuillez
+                    corriger les erreurs du formulaire.</p>
+                <section class="panel">
+                    <div class="panel-body">
+                        <div class="form-layout">
+                            <form th:object="${companyForm}"
+                                th:action="${companyId == null} ? @{/admin/companies} : @{/admin/companies/{id}(id=${companyId})}"
+                                method="post">
+                                <div class="form-grid">
+                                    <div class="field"><label for="name">Nom de l'entreprise</label><input id="name"
+                                            th:field="*{name}"><span class="field-error" th:errors="*{name}"></span>
+                                    </div>
+                                    <div class="field"><label for="contactEmail">Email de contact</label><input
+                                            id="contactEmail" type="email" th:field="*{contactEmail}"><span
+                                            class="field-error" th:errors="*{contactEmail}"></span></div>
+                                    <div class="field full"><label for="address">Adresse</label><textarea id="address"
+                                            th:field="*{address}"></textarea><span class="field-error"
+                                            th:errors="*{address}"></span></div>
+                                    <div class="field full">
+                                        <ul class="field-error-list" th:if="${#fields.hasGlobalErrors()}">
+                                            <li th:each="err : ${#fields.globalErrors()}" th:text="${err}"></li>
+                                        </ul>
+                                    </div>
+                                    <div class="field full"><button class="btn btn-primary" type="submit">Enregistrer
+                                            l'entreprise</button></div>
+                                </div>
+                            </form>
+                            <aside class="form-aside">
+                                <h3>Partenariat</h3>
+                                <p>Renseignez les coordonnées utiles à l'accueil des stagiaires. Les informations
+                                    peuvent être complétées ultérieurement.</p>
+                            </aside>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+</body>
+
+</html>

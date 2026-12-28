@@ -80,7 +80,11 @@ public class InternshipService {
 				.orElseThrow(() -> new ResourceNotFoundException("Student", studentId));
 		Company company = companyRepository.findById(companyId)
 				.orElseThrow(() -> new ResourceNotFoundException("Company", companyId));
-		return internshipRepository.save(new Internship(title, academicYear, startDate, endDate, student, company));
+		Internship internship = new Internship(title, academicYear, startDate, endDate, student, company);
+		if (student.getAssignedTeacher() != null) {
+			internship.assignTeacher(student.getAssignedTeacher());
+		}
+		return internshipRepository.save(internship);
 	}
 
 	@Transactional
@@ -89,7 +93,28 @@ public class InternshipService {
 				.orElseThrow(() -> new ResourceNotFoundException("Internship", internshipId));
 		Teacher teacher = teacherRepository.findById(teacherId)
 				.orElseThrow(() -> new ResourceNotFoundException("Teacher", teacherId));
-		internship.assignTeacher(teacher);
+		Student student = internship.getStudent();
+		student.assignTeacher(teacher);
+		for (Internship studentInternship : internshipRepository.findAllByStudent_IdOrderByStartDateDesc(student.getId())) {
+			studentInternship.assignTeacher(teacher);
+		}
 		return internship;
+	}
+
+	@Transactional
+	public Student assignTeacherToStudent(Long studentId, Long teacherId) {
+		if (!studentRepository.existsById(studentId)) {
+			throw new ResourceNotFoundException("Student", studentId);
+		}
+		List<Internship> internships = internshipRepository.findAllByStudent_IdOrderByStartDateDesc(studentId);
+		Teacher teacher = teacherRepository.findById(teacherId)
+				.orElseThrow(() -> new ResourceNotFoundException("Teacher", teacherId));
+		Student student = studentRepository.findById(studentId)
+				.orElseThrow(() -> new ResourceNotFoundException("Student", studentId));
+		student.assignTeacher(teacher);
+		for (Internship internship : internships) {
+			internship.assignTeacher(teacher);
+		}
+		return student;
 	}
 }

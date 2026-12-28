@@ -36,29 +36,35 @@ Ouvrir [l’accueil](http://127.0.0.1:18179/) et deux onglets [Suivi](http://127
 
 ### 00:45 – 01:40 · Slim · Administration SSR
 
-**Écran** — Parcourir Étudiants, Enseignants et Entreprises. Créer un enseignant fictif avec une adresse unique, par exemple Lina Test, lina@example.org. Ouvrir Stages, affecter Lina, enregistrer, puis réaffecter Sami Ben Ali et enregistrer. Vérifier le statut PLANNED et conserver Sami pour la suite.
+**Écran** — Parcourir les listes Étudiants, Enseignants et Entreprises avec les fiches fictives préchargées. Montrer les actions de création/modification, puis ouvrir Stages et commenter les compteurs ainsi que les dossiers PLANNED et IN_PROGRESS. Ne pas modifier l'affectation du stage Portail de réservation, utilisée pour le parcours CSR suivant.
 
-**Voix** — « Le serveur prépare les pages avec Thymeleaf. Le formulaire transmet les identifiants du stage et de l’enseignant. Le service vérifie leurs références avant de modifier la relation. Le changement est visible après redirection. »
+**Voix** — « L’administration SSR gère les fiches des étudiants, des enseignants et des entreprises. Elle consulte aussi les stages et leurs statistiques. L’affectation pédagogique se fait depuis la fiche de l’étudiant, avant ou après la création d’un stage. »
 
-### 01:40 – 02:30 · Mohamed · Encadrement
+### 01:40 – 02:35 · Slim · Fiche étudiant, affectation et création du stage
 
-**Écran** — Dans le premier onglet de suivi choisir Encadrant, saisir 1 et consulter. Démarrer le stage. Planifier une réunion de bilan, indiquer le sujet et les notes. Publier une observation puis une recommandation.
+**Écran** — Dans **Étudiants**, créer Rania Test, matricule VIDEO-2027-01, email rania.video@example.org. Sans créer son stage, lui affecter Leila Haddad avec **Affecter à l'étudiant**. Ouvrir **Stages → Créer un stage**, choisir Rania et Studio Horizon, renseigner Application de gestion des rendez-vous, 2026-2027, dates 2027-01-15 à 2027-06-15, et laisser le champ enseignant vide. Enregistrer et vérifier que Leila reste l'encadrante dans la liste des stages et la fiche étudiante.
 
-**Voix** — « Le sélecteur provient de la liste des stages de l’encadrant. Le profil est déclaré pour la démonstration locale. Le serveur vérifie chaque affectation. Une identité vérifiée serait nécessaire pour utiliser de vrais dossiers. »
+**Voix** — « L’affectation appartient à la fiche de l’étudiant et peut donc précéder son stage. À la création du stage, l’application reprend cet encadrant. Le même lien est utilisé ensuite par le suivi REST. »
 
-### 02:30 – 03:20 · Mohamed · Déclaration
+### 02:35 – 03:20 · Mohamed · Encadrement
+
+**Écran** — Dans le premier onglet de suivi choisir Encadrant, saisir l'identifiant 1 et consulter. Démarrer le stage Portail de réservation. Planifier une réunion de bilan, indiquer le sujet et les notes. Publier une observation puis une recommandation.
+
+**Voix** — « La liste de l’encadrant contient les stages actuellement affectés à son profil déclaré. Le serveur vérifie le rattachement à chaque requête. Ce profil est réservé aux démonstrations locales; une identité vérifiée est nécessaire pour de vrais dossiers. »
+
+### 03:20 – 04:10 · Mohamed · Déclaration
 
 **Écran** — Dans le second onglet, choisir Étudiant. Montrer les retours. Saisir « Tests du formulaire », 30 %, et un lien de démonstration https://example.org/rapport. Soumettre Cadrage. Dans Réseau, ouvrir le POST progress-updates et son en-tête Location.
 
 **Voix** — « JavaScript envoie un DTO JSON. L’API répond 201 et donne l’adresse de la nouvelle déclaration. Notre compteur d’étapes indique toujours zéro approbation. Les 30 % sont une estimation de l’étudiant. »
 
-### 03:20 – 04:35 · Mohamed · Révision et décision
+### 04:10 – 05:05 · Mohamed · Révision et décision
 
 **Écran** — Actualiser le dossier enseignant. Demander une révision sans commentaire, montrer le message, puis saisir « Préciser les cas invalides ». Côté étudiant, afficher la demande et soumettre à nouveau Cadrage puis Rapport final. Côté enseignant, approuver chaque étape et terminer le stage.
 
 **Voix** — « Une demande de révision doit aider l’étudiant à corriger son travail. Une étape approuvée ne peut plus être soumise. Les deux approbations rendent possible la clôture, qui reste une action explicite. »
 
-### 04:35 – 05:35 · Slim et Mohamed · Persistance
+### 05:05 – 05:45 · Slim et Mohamed · Persistance
 
 **Écran** — Afficher COMPLETED et le compteur des stages terminés sur [la page SSR](http://127.0.0.1:18179/admin/internships). Recréer les conteneurs, sans rejouer le SQL.
 
@@ -72,13 +78,13 @@ docker compose -p $projet ps
 
 **Mohamed** — « Nous avons recréé les conteneurs avec le même projet. PostgreSQL retrouve le volume. Vérifions la page après rechargement et les deux étapes dans le suivi. »
 
-### 05:35 – 06:00 · Conclusion à deux voix
+### 05:45 – 06:10 · Conclusion à deux voix
 
 **Écran** — Afficher les résultats de la révision réellement filmée. Montrer les PR et la répartition des contributions, puis les limites page 17.
 
 **Voix** — « Nous avons testé la règle métier, les réponses HTTP et le parcours dans un navigateur. La prochaine décision commune concerne l’usage du prototype et l’authentification. »
 
-À la fin du tournage, exécuter `docker compose -p $projet down`. Le volume reste conservé. Pour recommencer depuis PLANNED, repartir du premier bloc avec un nouveau nom de projet.
+À la fin du tournage, exécuter `docker compose -p $projet down`. Le volume reste conservé. Pour recommencer depuis PLANNED, repartir du premier bloc avec un nouveau nom de projet. Pour un parcours complet de saisie manuelle des trois rôles, suivre [DONNEES_TEST_REELLES.md](../DONNEES_TEST_REELLES.md).
 
 ## Questions probables du jury
 
@@ -104,7 +110,7 @@ docker compose -p $projet ps
 
 ## Checklist de livraison
 
-- [ ] **Slim** vérifie le parcours administratif et tranche avec Mohamed le besoin d’un formulaire de création de stage.
+- [ ] **Slim** démontre l’affectation depuis la fiche étudiant puis la reprise automatique de cet encadrant lors de la création du stage.
 - [ ] **Mohamed** vérifie l’état de #16, traite les retours et rattache les résultats à la révision présentée.
 - [ ] **Binôme** confirme P1 par écrit et compare le rapport aux consignes originales du professeur.
 - [ ] Relire les 17 pages et les six figures, confirmer les noms et compléter les mentions institutionnelles demandées.

@@ -1,71 +1,126 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Stages | Administration</title>
+    <link rel="stylesheet" th:href="@{/app.css}">
 </head>
+
 <body>
-    <main>
-        <p><a th:href="@{/}">Accueil</a></p>
-        <h1>Stages</h1>
-
-        <section aria-labelledby="statistics-heading">
-            <h2 id="statistics-heading">Statistiques</h2>
-            <dl>
-                <dt>Total</dt><dd th:text="${statistics.total}">0</dd>
-                <dt>Planifiés</dt><dd th:text="${statistics.planned}">0</dd>
-                <dt>En cours</dt><dd th:text="${statistics.inProgress}">0</dd>
-                <dt>Terminés</dt><dd th:text="${statistics.completed}">0</dd>
-                <dt>Annulés</dt><dd th:text="${statistics.cancelled}">0</dd>
-                <dt>Sans encadrant</dt><dd th:text="${statistics.withoutSupervisor}">0</dd>
-            </dl>
-        </section>
-
-        <section aria-labelledby="internships-heading">
-            <h2 id="internships-heading">Liste des stages</h2>
-            <p th:if="${#lists.isEmpty(internships)}">Aucun stage enregistré.</p>
-            <table th:unless="${#lists.isEmpty(internships)}">
-                <thead>
-                    <tr>
-                        <th scope="col">Étudiant</th>
-                        <th scope="col">Stage</th>
-                        <th scope="col">Entreprise</th>
-                        <th scope="col">Année</th>
-                        <th scope="col">Période</th>
-                        <th scope="col">Statut</th>
-                        <th scope="col">Encadrant</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="internship : ${internships}">
-                        <td th:text="${internship.student.firstName + ' ' + internship.student.lastName}">Étudiant</td>
-                        <td th:text="${internship.title}">Titre</td>
-                        <td th:text="${internship.company.name}">Entreprise</td>
-                        <td th:text="${internship.academicYear}">Année</td>
-                        <td th:text="${internship.startDate + ' - ' + internship.endDate}">Période</td>
-                        <td th:text="${internship.status}">Statut</td>
-                        <td>
-                            <span th:if="${internship.teacher == null}">Non affecté</span>
-                            <span th:if="${internship.teacher != null}"
-                                  th:text="${internship.teacher.firstName + ' ' + internship.teacher.lastName}">Encadrant</span>
-                            <form th:action="@{/admin/internships/{id}/supervisor(id=${internship.id})}"
-                                  method="post">
-                                <label th:for="|teacher-${internship.id}|">Affecter / modifier</label>
-                                <select name="teacherId" th:id="|teacher-${internship.id}|" required>
-                                    <option value="">Choisir un enseignant</option>
-                                    <option th:each="teacher : ${teachers}"
-                                            th:value="${teacher.id}"
-                                            th:selected="${internship.teacher != null and internship.teacher.id == teacher.id}"
-                                            th:text="${teacher.firstName + ' ' + teacher.lastName}">Enseignant</option>
-                                </select>
-                                <button type="submit">Enregistrer</button>
-                            </form>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
-    </main>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand"><span class="brand-mark">GS</span>
+                <div class="brand-text"><strong>Gestion stages</strong><small>Portail universitaire</small></div>
+            </div>
+            <nav class="nav-list"><a class="nav-link" th:href="@{/}"><span
+                        class="nav-icon">01</span><span>Accueil</span></a><a class="nav-link"
+                    th:href="@{/admin/students}"><span class="nav-icon">02</span><span>Étudiants</span></a><a
+                    class="nav-link" th:href="@{/admin/teachers}"><span
+                        class="nav-icon">03</span><span>Enseignants</span></a><a class="nav-link"
+                    th:href="@{/admin/companies}"><span class="nav-icon">04</span><span>Entreprises</span></a><a
+                    class="nav-link active" th:href="@{/admin/internships}"><span
+                        class="nav-icon">05</span><span>Stages</span></a><a class="nav-link" href="/suivi.html"><span
+                        class="nav-icon">06</span><span>Suivi</span></a></nav>
+        </aside>
+        <div class="app-main">
+            <header class="topbar">
+                <div><span class="topbar-kicker">Pilotage</span><span class="topbar-title">Stages et affectations</span>
+                </div><a class="btn btn-primary btn-sm" href="/suivi.html">Ouvrir le suivi</a>
+            </header>
+            <main class="content">
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">Vue opérationnelle</p>
+                        <h1>Stages</h1>
+                        <p>Créez les stages, affectez les encadrants et suivez l'avancement global.</p>
+                    </div>
+                    <a class="btn btn-primary" th:href="@{/admin/internships/new}">+ Créer un stage</a>
+                </div>
+                <section class="stats-grid">
+                    <article class="stat-card accent"><span>Total</span><strong th:text="${statistics.total}">0</strong>
+                    </article>
+                    <article class="stat-card"><span>Planifiés</span><strong th:text="${statistics.planned}">0</strong>
+                    </article>
+                    <article class="stat-card"><span>En cours</span><strong
+                            th:text="${statistics.inProgress}">0</strong></article>
+                    <article class="stat-card"><span>Terminés</span><strong th:text="${statistics.completed}">0</strong>
+                    </article>
+                    <article class="stat-card"><span>Annulés</span><strong th:text="${statistics.cancelled}">0</strong>
+                    </article>
+                    <article class="stat-card"><span>Sans encadrant</span><strong
+                            th:text="${statistics.withoutSupervisor}">0</strong></article>
+                </section>
+                <section class="panel">
+                    <div class="panel-header">
+                        <h2>Liste des stages</h2><span class="badge" th:text="${internships.size()} + ' stage(s)'">0
+                            stages</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Étudiant</th>
+                                    <th>Stage</th>
+                                    <th>Entreprise</th>
+                                    <th>Période</th>
+                                    <th>Statut</th>
+                                    <th>Encadrant</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${#lists.isEmpty(internships)}">
+                                    <td colspan="6">
+                                        <div class="empty">
+                                            <div><strong>Aucun stage enregistré</strong><span>Les stages apparaîtront
+                                                    après leur création.</span></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr th:each="internship : ${internships}">
+                                    <td>
+                                        <div class="person"><span class="avatar"
+                                                th:text="${#strings.substring(internship.student.firstName,0,1) + #strings.substring(internship.student.lastName,0,1)}">EE</span><strong
+                                                th:text="${internship.student.firstName + ' ' + internship.student.lastName}"></strong>
+                                        </div>
+                                    </td>
+                                    <td><strong th:text="${internship.title}"></strong><br><span class="muted"
+                                            th:text="${internship.academicYear}"></span></td>
+                                    <td th:text="${internship.company.name}"></td>
+                                    <td><span th:text="${internship.startDate}"></span><br><span class="muted">au <span
+                                                th:text="${internship.endDate}"></span></span></td>
+                                    <td><span class="badge badge-success"
+                                            th:if="${internship.status.name() == 'COMPLETED'}"
+                                            th:text="${internship.status}"></span><span class="badge badge-warning"
+                                            th:if="${internship.status.name() == 'PLANNED' or internship.status.name() == 'IN_PROGRESS'}"
+                                            th:text="${internship.status}"></span><span class="badge badge-danger"
+                                            th:if="${internship.status.name() == 'CANCELLED'}"
+                                            th:text="${internship.status}"></span></td>
+                                    <td>
+                                        <form th:action="@{/admin/internships/{id}/supervisor(id=${internship.id})}"
+                                            method="post">
+                                            <div class="field"><label th:for="|teacher-${internship.id}|"
+                                                    class="muted"
+                                                    th:text="|Encadrant affecté à ${internship.student.firstName} ${internship.student.lastName}|">Encadrant affecté à l'étudiant</label><select name="teacherId"
+                                                    th:id="|teacher-${internship.id}|" required>
+                                                    <option value="">Choisir un enseignant</option>
+                                                    <option th:each="teacher : ${teachers}" th:value="${teacher.id}"
+                                                        th:selected="${internship.teacher != null and internship.teacher.id == teacher.id}"
+                                                        th:text="${teacher.firstName + ' ' + teacher.lastName}">
+                                                    </option>
+                                                </select><button class="btn btn-outline btn-sm"
+                                                    type="submit">Affecter à l'étudiant</button></div>
+                                        </form>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
 </body>
+
 </html>

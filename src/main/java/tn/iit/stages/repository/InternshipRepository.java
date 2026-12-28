@@ -16,6 +16,7 @@ public interface InternshipRepository extends JpaRepository<Internship, Long> {
 	@EntityGraph(attributePaths = { "student", "company", "teacher" })
 	List<Internship> findAllByOrderByAcademicYearDescStartDateAsc();
 
+	@EntityGraph(attributePaths = { "student", "student.assignedTeacher", "company", "teacher" })
 	List<Internship> findAllByStudent_IdOrderByStartDateDesc(Long studentId);
 
 	List<Internship> findAllByTeacher_IdOrderByStartDateDesc(Long teacherId);

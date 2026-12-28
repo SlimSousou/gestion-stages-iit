@@ -36,7 +36,7 @@ svg { display:block; width:100%; max-height:151mm }
 <div><b>Mohamed Chebbi</b><span>Suivi, API REST, client JavaScript et vérification de la persistance sous Docker.</span></div>
 <h2>Repères de lecture</h2>
 <p>Les pages 2 à 6 exposent le besoin et le modèle. Les pages 7 à 12 suivent les requêtes et leurs contrôles. Les pages 13 à 17 décrivent le déploiement, les essais, la collaboration et les limites.</p>
-<aside>Brouillon commun du 27 décembre 2026 • Relecture des deux auteurs requise avant dépôt.</aside>
+<aside>Brouillon commun du 28 décembre 2026 • Relecture des deux auteurs requise avant dépôt.</aside>
 <footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 01 sur 17</span></footer>
 </section>
 <section>
@@ -75,7 +75,7 @@ svg { display:block; width:100%; max-height:151mm }
 <text x="69" y="135" text-anchor="middle" font-weight="bold">Administration</text>
 <path d="M94 76L205 67" stroke="#22796e" stroke-width="1.7"  />
 <ellipse cx="435" cy="67" rx="230" ry="23" fill="white" stroke="#22796e"/>
-<text x="435" y="72" text-anchor="middle" >Gérer les fiches et affecter un enseignant</text>
+<text x="435" y="72" text-anchor="middle" >Gérer les fiches et affecter un enseignant à un étudiant</text>
 <path d="M94 76L205 122" stroke="#22796e" stroke-width="1.7"  />
 <ellipse cx="435" cy="122" rx="230" ry="23" fill="white" stroke="#22796e"/>
 <text x="435" y="127" text-anchor="middle" >Consulter les stages et les statistiques</text>
@@ -163,7 +163,7 @@ svg { display:block; width:100%; max-height:151mm }
 </defs>
 <rect x="10" y="4" width="210" height="68" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
 <text x="115" y="29" text-anchor="middle" font-weight="bold">Student</text>
-<text x="115" y="53" text-anchor="middle" >studentNumber</text>
+<text x="115" y="53" text-anchor="middle" >studentNumber • assignedTeacher</text>
 <path d="M115 72L235 153" stroke="#22796e" stroke-width="1.7"  />
 <text x="174" y="97" text-anchor="middle" >1</text>
 <text x="178" y="146" text-anchor="middle" >0..*</text>
@@ -215,7 +215,7 @@ svg { display:block; width:100%; max-height:151mm }
 </svg>
 <aside>Figure 3. Diagramme de classes centré sur les associations métier. Les attributs sont sélectifs. La multiplicité proche d’une classe indique combien de ses instances peuvent être liées à une instance opposée.</aside>
 <h2>Traduction relationnelle</h2>
-<p>Un stage possède exactement un étudiant et une entreprise. La relation avec Teacher reste facultative avant affectation. La contrainte unique sur student_id et academic_year autorise un historique sur plusieurs années tout en évitant les doublons annuels.</p>
+<p>Un étudiant peut avoir un enseignant encadrant directement affecté dans sa fiche, indépendamment de la création d'un stage. Un stage possède exactement un étudiant et une entreprise. Sa relation teacher reste facultative pour les anciennes données; le service synchronise l'enseignant de l'étudiant sur tous ses stages. La contrainte unique sur student_id et academic_year autorise un historique sur plusieurs années tout en évitant les doublons annuels.</p>
 <p>Les cinq classes du bas héritent de TrackingEntry, superclasse JPA qui fournit l’identifiant et la clé étrangère internship_id obligatoire. Elle ne crée pas de table distincte. Milestone ajoute une contrainte d’unicité sur le couple stage et ordre. Les deux étapes sont initialisées par le code. Leur nombre minimal ne découle pas de la seule clé étrangère.</p>
 <footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 05 sur 17</span></footer>
 </section>
@@ -244,17 +244,17 @@ svg { display:block; width:100%; max-height:151mm }
 <p>Les enseignants disposent du contrôle d’unicité de courriel dans leur propre référentiel. Les entreprises possèdent un nom et peuvent porter une adresse et un courriel de contact. Le service refuse de supprimer une fiche encore référencée par un stage. Cette vérification protège les consultations ultérieures.</p>
 <h2>Repères de navigation</h2>
 <div><b>/admin/students</b><span>Liste, création, modification et suppression des étudiants.</span></div>
-<div><b>/admin/teachers</b><span>Gestion des enseignants proposés lors de l’affectation.</span></div>
+<div><b>/admin/teachers</b><span>Gestion des enseignants proposés lors de leur affectation aux étudiants.</span></div>
 <div><b>/admin/companies</b><span>Gestion des entreprises d’accueil et de leurs coordonnées.</span></div>
-<div><b>/admin/internships</b><span>Consultation des dossiers, statistiques et choix d’un enseignant.</span></div>
-<h2>Une limite visible sur base vide</h2>
-<p>InternshipService.create vérifie les références, les dates et le couple étudiant–année. Le contrôleur MVC des stages expose la consultation et l’affectation. Il ne fournit pas de formulaire de création de stage. Sur une base vierge, créer les trois fiches administratives ne suffit donc pas pour commencer le suivi.</p>
-<p>Pour la soutenance, le jeu SQL documenté fournit un dossier initial. L’ajout éventuel d’un formulaire relève du périmètre administratif de Slim et dépend des exigences à confirmer.</p>
+<div><b>/admin/internships</b><span>Création d'un stage, consultation des dossiers, statistiques et affectation complémentaire d'un enseignant.</span></div>
+<h2>Créer un dossier exploitable</h2>
+<p>Le formulaire /admin/internships/new demande l'étudiant, l'entreprise, le titre, l'année universitaire et les dates; l'enseignant est facultatif. Si une affectation existe déjà sur la fiche étudiant, le nouveau stage la reprend automatiquement. Une date inversée, une référence absente ou un second stage pour le même étudiant et la même année est refusé.</p>
+<p>Le <a href="../DONNEES_TEST_REELLES.md">jeu de données et les scénarios manuels</a> donnent un parcours avec des personnes et entreprises fictives. Le profil demo fournit aussi trois stages pour tester rapidement les trois rôles.</p>
 <footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 07 sur 17</span></footer>
 </section>
 <section>
 <header><span>07  /  Séquence SSR</span><span>Gestion des stages</span></header>
-<h1>Affecter un encadrant</h1>
+<h1>Affecter un enseignant à un étudiant</h1>
 <strong>Une modification administrative change immédiatement le périmètre consultable au prochain appel du suivi.</strong>
 <svg viewBox="0 0 700 428" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="15" fill="#153551">
 <defs>
@@ -269,23 +269,23 @@ svg { display:block; width:100%; max-height:151mm }
 <text x="260" y="25" text-anchor="middle" font-weight="bold">Contrôleur MVC</text>
 <path d="M260 40L260 424" stroke="#22796e" stroke-width="1.7" stroke-dasharray="5 4" />
 <rect x="358" y="0" width="160" height="40" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
-<text x="438" y="25" text-anchor="middle" font-weight="bold">Service de stage</text>
+<text x="438" y="25" text-anchor="middle" font-weight="bold">StudentService</text>
 <path d="M438 40L438 424" stroke="#22796e" stroke-width="1.7" stroke-dasharray="5 4" />
 <rect x="536" y="0" width="160" height="40" rx="6" fill="#e7f3f1" stroke="#65a49e"/>
 <text x="616" y="25" text-anchor="middle" font-weight="bold">Repositories</text>
 <path d="M616 40L616 424" stroke="#22796e" stroke-width="1.7" stroke-dasharray="5 4" />
 <path d="M82 82L260 82" stroke="#22796e" stroke-width="1.7"  marker-end="url(#arrow428)"/>
-<text x="171" y="74" text-anchor="middle" >POST supervisor</text>
+<text x="171" y="74" text-anchor="middle" >POST assign-teacher</text>
 <path d="M260 129L438 129" stroke="#22796e" stroke-width="1.7"  marker-end="url(#arrow428)"/>
 <text x="349" y="121" text-anchor="middle" >assignTeacher</text>
 <path d="M438 176L616 176" stroke="#22796e" stroke-width="1.7"  marker-end="url(#arrow428)"/>
-<text x="527" y="168" text-anchor="middle" >Verrouiller le stage</text>
+<text x="527" y="168" text-anchor="middle" >Charger étudiant et stages</text>
 <path d="M616 223L438 223" stroke="#22796e" stroke-width="1.7" stroke-dasharray="5 4" marker-end="url(#arrow428)"/>
-<text x="527" y="215" text-anchor="middle" >Stage chargé</text>
+<text x="527" y="215" text-anchor="middle" >Dossiers de l'étudiant</text>
 <path d="M438 270L616 270" stroke="#22796e" stroke-width="1.7"  marker-end="url(#arrow428)"/>
-<text x="527" y="262" text-anchor="middle" >Lire l’enseignant</text>
+<text x="527" y="262" text-anchor="middle" >Charger l'enseignant</text>
 <path d="M616 317L438 317" stroke="#22796e" stroke-width="1.7" stroke-dasharray="5 4" marker-end="url(#arrow428)"/>
-<text x="527" y="309" text-anchor="middle" >Enseignant</text>
+<text x="527" y="309" text-anchor="middle" >Référence valide</text>
 <path d="M438 364L260 364" stroke="#22796e" stroke-width="1.7" stroke-dasharray="5 4" marker-end="url(#arrow428)"/>
 <text x="349" y="356" text-anchor="middle" >Affectation validée</text>
 <path d="M260 411L82 411" stroke="#22796e" stroke-width="1.7" stroke-dasharray="5 4" marker-end="url(#arrow428)"/>
@@ -293,10 +293,10 @@ svg { display:block; width:100%; max-height:151mm }
 </svg>
 <aside>Figure 4. Affectation réussie. Les traits pleins représentent les appels et les traits discontinus les retours. La redirection du navigateur déclenche une nouvelle lecture de la liste.</aside>
 <h2>Du formulaire à la transaction</h2>
-<p>Le formulaire envoie teacherId à /admin/internships/{id}/supervisor. InternshipAdminController délègue à InternshipService.assignTeacher. Le repository charge le stage avec un verrou d’écriture puis le service retrouve l’enseignant et change l’association.</p>
-<p>La transaction synchronise l’entité modifiée avec la base. L’écriture ne nécessite donc pas un second appel explicite à save. Si l’une des références est absente, le service lève une exception et n’enregistre pas une affectation partielle.</p>
+<p>Le formulaire étudiant envoie teacherId à /admin/students/{id}/assign-teacher. StudentAdminController délègue à StudentService.assignTeacher. Le service charge l'étudiant et l'enseignant, met à jour Student.assignedTeacher, puis synchronise tous les stages de l'étudiant dans la même transaction.</p>
+<p>L'affectation est autorisée même si aucun stage n'existe encore. Lorsqu'un stage est créé plus tard, InternshipService copie l'enseignant affecté. L'ancien contrôle depuis la liste des stages reste un raccourci et met à jour la même relation étudiant ainsi que ses autres stages.</p>
 <h2>Effet sur le suivi</h2>
-<p>Un enseignant précédemment affecté peut encore avoir la page ouverte. À la requête suivante, le serveur relit la relation. Le contrôle d’appartenance s’applique ainsi même si le navigateur affiche un état ancien.</p>
+<p>Un enseignant précédemment affecté peut encore avoir la page ouverte. À la requête suivante, le serveur relit l'affectation directe de l'étudiant. Le contrôle d'appartenance s'applique ainsi même si le navigateur affiche un état ancien.</p>
 <footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 08 sur 17</span></footer>
 </section>
 <section>
@@ -444,15 +444,15 @@ svg { display:block; width:100%; max-height:151mm }
 <strong>Les mêmes tests sont rejoués dans plusieurs environnements. Le nombre de cas distincts reste celui de la suite considérée.</strong>
 <h2>Résultats Maven par suite</h2>
 <div><b>Administration • 3</b><span>Création, mise à jour et suppression des fiches. Les contrôles portent aussi sur les doublons.</span></div>
-<div><b>Stages • 6</b><span>Affectation, recherches, unicité annuelle, dates, statistiques, protections de suppression et page des stages.</span></div>
-<div><b>MVC • 3</b><span>Rendu des écrans et soumission de formulaires valides ou invalides.</span></div>
+<div><b>Stages • 7</b><span>Création, affectation à l'étudiant avant ou après création du stage, synchronisation entre plusieurs stages, unicité annuelle et statistiques.</span></div>
+<div><b>MVC • 4</b><span>Rendu des écrans, validation des formulaires et création d'un stage avec affectation facultative de l'enseignant.</span></div>
 <div><b>Suivi • 3</b><span>Écritures et relecture après synchronisation JPA, droits déclarés et états terminaux.</span></div>
 <div><b>Étape • 1</b><span>Une décision exige une soumission et un retour exploitable en cas de révision.</span></div>
 <div><b>Contexte • 1</b><span>Démarrage du contexte Spring Boot.</span></div>
-<div><b>API • 3 puis 5</b><span>Lecture par profil, historiques et erreurs. Les deux nouveaux tests isolent les conversions JSON décrites page 12.</span></div>
-<h2>Révisions effectivement exécutées</h2>
-<p>Le 27 décembre 2026, la révision intégrée a5903ed a réussi 20 tests sur H2 avec Maven et Java 21. Avant le correctif, les deux cas ajoutés à la suite API ont échoué sur les réponses 201 et 204. Le commit e36f3bf de la PR #16 a ensuite réussi les 22 tests sur Java 21 et les mêmes 22 pendant la construction Java 17. Aucun test ignoré dans ces deux exécutions.</p>
-<p>Les tests transactionnels sont adaptés aux règles et à la relecture dans une unité de travail. La tenue des données au-delà du processus exige une autre expérience, décrite page suivante.</p>
+<div><b>API • 5</b><span>Lecture par profil, historiques, erreurs et refus des conversions JSON silencieuses.</span></div>
+<h2>Exécution de la suite actuelle</h2>
+<p>Le 28 décembre 2026, l'état local comprenant l'affectation directe Student.assignedTeacher, la création administrative d'un stage et la synchronisation des affectations a réussi 24 tests sur H2 en mémoire : 0 échec, 0 erreur et 0 test ignoré. Les 24 cas sont répartis entre administration (3), stages et affectations (7), MVC (4), suivi métier (3), étapes (1), contexte (1) et API REST (5).</p>
+<p>Les résultats de a5903ed et e36f3bf cités dans les versions antérieures sont historiques et ne s'additionnent pas à cette exécution. Les changements du présent rapport sont encore dans l'état de travail local; noter le SHA final et relancer les tests après fusion avant le dépôt.</p>
 <footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 14 sur 17</span></footer>
 </section>
 <section>
@@ -468,7 +468,7 @@ svg { display:block; width:100%; max-height:151mm }
 <div><b>Traces étudiantes</b><span>Un avancement et un livrable dans les collections du stage.</span></div>
 <div><b>Suivi enseignant</b><span>Une réunion et deux retours conservés.</span></div>
 <h2>Interprétation</h2>
-<p>Le scénario Chrome a réussi sur H2 et sous Compose pour a5903ed et e36f3bf. Le contrôle de persistance PostgreSQL a réussi sur chacune de ces révisions. Le test vérifie les états et les nombres d’entrées. Il ne compare pas chaque champ ni le contenu de la ressource externe liée au livrable.</p>
+<p>Le scénario Chrome et la vérification PostgreSQL décrits ici ont été exécutés sur les révisions a5903ed et e36f3bf. Ils vérifient les états et les nombres d'entrées après recréation avec le même volume, mais ne comparent pas chaque champ ni le contenu de la ressource externe liée au livrable. Le nouveau formulaire de création de stage, l'affectation directe à l'étudiant et le jeu manuel de données doivent être rejoués dans Compose sur la révision finale avant d'affirmer que cette dernière a passé P2.</p>
 <footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 15 sur 17</span></footer>
 </section>
 <section>
@@ -476,14 +476,14 @@ svg { display:block; width:100%; max-height:151mm }
 <h1>Relier les contributions et les preuves</h1>
 <strong>La branche qui contient une fonctionnalité et la demande qui l’a intégrée peuvent porter des références différentes.</strong>
 <h2>Organisation du travail</h2>
-<p>Slim Sousou a pris en charge les fiches administratives, les affectations et les pages serveur. Mohamed Chebbi a développé le suivi, les routes REST et la page JavaScript. Le modèle partagé réunit ces travaux autour du stage. Les décisions de conception, la revue et la livraison finale restent des responsabilités communes.</p>
+<p>Slim Sousou a pris en charge les fiches administratives, l'affectation directe de l'enseignant à l'étudiant, la création de stage et les pages serveur. Mohamed Chebbi a développé le suivi, les routes REST et la page JavaScript. Le modèle partagé relie les contributions autour de l'étudiant et de ses stages. Les décisions de conception, la revue et la livraison finale restent des responsabilités communes.</p>
 <div><b>Socle et administration</b><span>Les PR #1 à #5 retracent le contrat initial et les fonctionnalités administratives. L’intégration de S1 apparaît aussi sur la branche de conception.</span></div>
 <div><b>Suivi et API</b><span>Les PR #9 et #10 ont intégré le modèle de suivi puis les DTO, contrôleurs et tests REST.</span></div>
 <div><b>Interface CSR</b><span>La PR #12 a apporté les deux commits de M3 sur main. Le brouillon #11 ciblait encore M2. La comparaison des fichiers a permis de le fermer sans perte.</span></div>
 <div><b>Déploiement</b><span>La PR #14 a ajouté la construction Docker, PostgreSQL et le scénario de persistance. Cette fusion correspond à a5903ed.</span></div>
 <div><b>Audit</b><span>La PR #16 isole le correctif de validation. Les chiffres de la page 14 distinguent ce correctif de la révision auditée.</span></div>
 <h2>Traçabilité et limites</h2>
-<p>Slim a effectué les fusions #9, #10, #12 et #14. Une fusion constatée ne prouve pas que toutes les décisions P1 ont été formellement approuvées. Aucun workflow GitHub Actions ni résultat de contrôle distant n’a été observé pendant cet audit. Les preuves de test sont les sorties locales de Maven, de Chrome et de Docker.</p>
+<p>Slim a effectué les fusions #9, #10, #12 et #14. Une fusion constatée ne prouve pas que toutes les décisions P1 ont été formellement approuvées. Aucun workflow GitHub Actions ni résultat de contrôle distant n'a été observé pendant cet audit. Les ajouts décrits dans cette mise à jour doivent être soumis à revue et fusionnés avant d'être présentés comme état de main.</p>
 <footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 16 sur 17</span></footer>
 </section>
 <section>
@@ -495,10 +495,10 @@ svg { display:block; width:100%; max-height:151mm }
 <p>La relecture des entrées invalides a aussi montré une limite de la seule validation de champs. Une conversion effectuée pendant la lecture JSON peut modifier une valeur avant son contrôle. Les deux tests de régression comparent la réponse et l’état qui subsiste après le refus.</p>
 <h2>Conditions de livraison</h2>
 <div><b>À confirmer ensemble</b><span>Année universitaire de septembre à août UTC, deux étapes fixes, liens seuls, gestion des réunions et du cycle par l’encadrant, périmètre local sans authentification.</span></div>
-<div><b>À examiner avec Slim</b><span>Déterminer si la création d’un stage depuis un formulaire est exigée. La démonstration actuelle part d’un stage chargé par le jeu SQL.</span></div>
-<div><b>Avant la soutenance</b><span>Vérifier la révision présentée, préparer une base isolée, relire les figures, enregistrer les deux voix et contrôler la lisibilité des écrans.</span></div>
+<div><b>Affectation pédagogique</b><span>Student.assignedTeacher est la relation de référence. Une affectation met à jour les stages existants; un nouveau stage reprend l'enseignant déjà affecté à l'étudiant.</span></div>
+<div><b>Avant la soutenance</b><span>Saisir les données fictives de DONNEES_TEST_REELLES.md depuis les formulaires, refaire les scénarios SSR et CSR, puis exécuter Compose sur la révision finale.</span></div>
 <h2>Sources du projet</h2>
-<p>Dépôt SlimSousou/gestion-stages-iit. Références de travail du 27 décembre 2026, a5903ed et e36f3bf. Le périmètre provient de PLAN_TRAVAIL.md et docs/CONTRAT_P1.md. Les figures reposent sur src/main/java/tn/iit/stages, les templates, suivi.js, Dockerfile et compose.yaml. Les essais sont décrits dans src/test, tests/tracking.cjs et tests/compose.ps1.</p>
+<p>Dépôt SlimSousou/gestion-stages-iit. Références historiques a5903ed et e36f3bf; mise à jour documentaire et fonctionnelle locale du 28 décembre 2026, à publier et faire relire. Le périmètre provient de PLAN_TRAVAIL.md, docs/CONTRAT_P1.md et docs/DONNEES_TEST_REELLES.md. Les figures reposent sur src/main/java/tn/iit/stages, les templates, suivi.js, Dockerfile et compose.yaml. Les essais sont décrits dans src/test, tests/tracking.cjs et tests/compose.ps1.</p>
 <aside>Le script vidéo, les questions et la liste de livraison sont fournis séparément dans SOUTENANCE.md.</aside>
 <footer><span>Slim Sousou · Mohamed Chebbi</span><span>Brouillon commun &nbsp; / &nbsp; 17 sur 17</span></footer>
 </section>

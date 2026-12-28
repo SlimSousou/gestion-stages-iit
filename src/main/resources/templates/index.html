@@ -1,21 +1,101 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Gestion des stages</title>
+    <link rel="stylesheet" th:href="@{/app.css}">
 </head>
+
 <body>
-    <main>
-        <h1>Gestion des stages</h1>
-        <nav>
-            <a th:href="@{/admin/students}">Étudiants</a> |
-            <a th:href="@{/admin/teachers}">Enseignants</a> |
-            <a th:href="@{/admin/companies}">Entreprises</a> |
-            <a th:href="@{/admin/internships}">Stages</a> |
-            <a href="/suivi.html">Suivi des stages</a>
-        </nav>
-        <p>État de l'API : <a href="/api/health">/api/health</a></p>
-    </main>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand"><span class="brand-mark">GS</span>
+                <div class="brand-text"><strong>Gestion stages</strong><small>Portail universitaire</small></div>
+            </div>
+            <nav class="nav-list" aria-label="Navigation principale"><a class="nav-link active" th:href="@{/}"><span
+                        class="nav-icon">01</span><span>Accueil</span></a><a class="nav-link"
+                    th:href="@{/admin/students}"><span class="nav-icon">02</span><span>Étudiants</span></a><a
+                    class="nav-link" th:href="@{/admin/teachers}"><span
+                        class="nav-icon">03</span><span>Enseignants</span></a><a class="nav-link"
+                    th:href="@{/admin/companies}"><span class="nav-icon">04</span><span>Entreprises</span></a><a
+                    class="nav-link" th:href="@{/admin/internships}"><span
+                        class="nav-icon">05</span><span>Stages</span></a><a class="nav-link" href="/suivi.html"><span
+                        class="nav-icon">06</span><span>Suivi</span></a></nav>
+            <div class="sidebar-footer">IIT · Portail pédagogique<br>Architecture logicielle avancée</div>
+        </aside>
+        <div class="app-main">
+            <header class="topbar">
+                <div><span class="topbar-kicker">Portail universitaire</span><span class="topbar-title">Gestion des
+                        stages</span></div><span class="status-pill"><span class="status-dot"></span>Application
+                    active</span>
+            </header>
+            <main class="content">
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">Espaces fonctionnels</p>
+                        <h1>Chaque rôle, un parcours dédié</h1>
+                        <p>Administration, encadrement et suivi étudiant réunis dans une seule application.</p>
+                    </div>
+                </div>
+                <section class="role-grid" aria-label="Fonctionnalités par rôle">
+                    <article class="role-card">
+                        <div class="role-card-head"><span class="role-index">01</span>
+                            <div>
+                                <p>Administration</p>
+                                <h2>Administrateur pédagogique</h2>
+                            </div>
+                        </div>
+                        <ul>
+                            <li>Gérer les étudiants et leurs matricules</li>
+                            <li>Gérer les enseignants encadrants</li>
+                            <li>Gérer les entreprises d'accueil</li>
+                            <li>Affecter un enseignant à un étudiant</li>
+                            <li>Consulter les stages et leurs statistiques</li>
+                        </ul>
+                        <div class="role-actions"><a class="btn btn-primary" th:href="@{/admin/students}">Gérer les
+                                étudiants</a><a class="btn btn-outline" th:href="@{/admin/internships}">Voir les
+                                stages</a></div>
+                    </article>
+                    <article class="role-card">
+                        <div class="role-card-head"><span class="role-index">02</span>
+                            <div>
+                                <p>Encadrement</p>
+                                <h2>Enseignant encadrant</h2>
+                            </div>
+                        </div>
+                        <ul>
+                            <li>Consulter les étudiants affectés</li>
+                            <li>Planifier, tenir ou annuler une réunion</li>
+                            <li>Ajouter observations et recommandations</li>
+                            <li>Soumettre une révision ou approuver une étape</li>
+                            <li>Clôturer le stage après validation</li>
+                        </ul>
+                        <div class="role-actions"><a class="btn btn-primary" href="/suivi.html?role=TEACHER">Ouvrir
+                                l'espace encadrant</a></div>
+                    </article>
+                    <article class="role-card">
+                        <div class="role-card-head"><span class="role-index">03</span>
+                            <div>
+                                <p>Stage académique</p>
+                                <h2>Étudiant stagiaire</h2>
+                            </div>
+                        </div>
+                        <ul>
+                            <li>Consulter les informations du stage</li>
+                            <li>Déclarer l'avancement des travaux</li>
+                            <li>Déposer des informations ou liens vers les livrables</li>
+                            <li>Consulter les observations et recommandations</li>
+                            <li>Soumettre les étapes de progression</li>
+                        </ul>
+                        <div class="role-actions"><a class="btn btn-primary" href="/suivi.html?role=STUDENT">Ouvrir
+                                l'espace étudiant</a></div>
+                    </article>
+                </section>
+            </main>
+        </div>
+    </div>
 </body>
+
 </html>

@@ -6,6 +6,9 @@ import org.springframework.transaction.annotation.Transactional;
 import tn.iit.stages.domain.Student;
 import tn.iit.stages.repository.InternshipRepository;
 import tn.iit.stages.repository.StudentRepository;
+import tn.iit.stages.repository.TeacherRepository;
+import tn.iit.stages.domain.Teacher;
+import tn.iit.stages.domain.Internship;
 import tn.iit.stages.service.exception.DuplicateResourceException;
 import tn.iit.stages.service.exception.ResourceInUseException;
 import tn.iit.stages.service.exception.ResourceNotFoundException;
@@ -16,10 +19,13 @@ public class StudentService {
 
 	private final StudentRepository studentRepository;
 	private final InternshipRepository internshipRepository;
+	private final TeacherRepository teacherRepository;
 
-	public StudentService(StudentRepository studentRepository, InternshipRepository internshipRepository) {
+	public StudentService(StudentRepository studentRepository, InternshipRepository internshipRepository,
+			TeacherRepository teacherRepository) {
 		this.studentRepository = studentRepository;
 		this.internshipRepository = internshipRepository;
+		this.teacherRepository = teacherRepository;
 	}
 
 	public List<Student> findAll() {
@@ -52,6 +58,18 @@ public class StudentService {
 			throw new DuplicateResourceException("Student email is already in use");
 		}
 		student.update(studentNumber, firstName, lastName, email);
+		return student;
+	}
+
+	@Transactional
+	public Student assignTeacher(Long studentId, Long teacherId) {
+		Student student = findById(studentId);
+		Teacher teacher = teacherRepository.findById(teacherId)
+				.orElseThrow(() -> new ResourceNotFoundException("Teacher", teacherId));
+		student.assignTeacher(teacher);
+		for (Internship internship : internshipRepository.findAllByStudent_IdOrderByStartDateDesc(studentId)) {
+			internship.assignTeacher(teacher);
+		}
 		return student;
 	}
 

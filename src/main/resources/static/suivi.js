@@ -216,6 +216,12 @@ profile.onsubmit = event => {
     });
 };
 
+const requestedRole = new URLSearchParams(window.location.search).get('role')?.toUpperCase();
+if (requestedRole === 'STUDENT' || requestedRole === 'TEACHER') {
+    profile.elements.role.value = requestedRole;
+    byId('period').hidden = requestedRole === 'TEACHER';
+}
+
 for (const form of forms) {
     form.onsubmit = event => {
         event.preventDefault();

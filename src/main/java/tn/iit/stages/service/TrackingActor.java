@@ -19,7 +19,9 @@ public record TrackingActor(Role role, Long id) {
 		if (role == Role.STUDENT) {
 			require(Role.STUDENT, stage.getStudent().getId());
 		} else {
-			require(Role.TEACHER, stage.getTeacher() == null ? null : stage.getTeacher().getId());
+			var assigned = stage.getStudent().getAssignedTeacher();
+			var teacher = assigned != null ? assigned : stage.getTeacher();
+			require(Role.TEACHER, teacher == null ? null : teacher.getId());
 		}
 	}
 }

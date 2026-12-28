@@ -45,7 +45,7 @@ Lancer `mvn spring-boot:run "-Dspring-boot.run.profiles=demo"`, puis ouvrir [le 
 
 Le suivi utilise un profil déclaré sans authentification. Réserver ces parcours aux démonstrations locales. Le démarrage initialise deux étapes pour les stages sans étape. Ces choix P1 restent à valider ensemble.
 
-Consulter [le contrat REST du suivi](docs/API_SUIVI.md) et [la fiche de démonstration et de tests](docs/SUIVI.md).
+Consulter [le contrat REST du suivi](docs/API_SUIVI.md), [la fiche de démonstration et de tests](docs/SUIVI.md) et [le jeu de données et les scénarios de test manuels](docs/DONNEES_TEST_REELLES.md).
 
 ## Base de données
 

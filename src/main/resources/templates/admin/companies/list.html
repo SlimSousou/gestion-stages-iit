@@ -1,10 +1,96 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Entreprises</title></head>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Entreprises</title>
+    <link rel="stylesheet" th:href="@{/app.css}">
+</head>
+
 <body>
-<nav><a th:href="@{/}">Accueil</a> | <a th:href="@{/admin/students}">Étudiants</a> | <a th:href="@{/admin/teachers}">Enseignants</a> | <a th:href="@{/admin/companies}">Entreprises</a> | <a th:href="@{/admin/internships}">Stages</a></nav>
-<main><h1>Entreprises</h1><p th:if="${successMessage}" th:text="${successMessage}"></p><p th:if="${errorMessage}" th:text="${errorMessage}" role="alert"></p>
-<p><a th:href="@{/admin/companies/new}">Ajouter une entreprise</a></p>
-<table><thead><tr><th>Nom</th><th>Adresse</th><th>Email</th><th>Actions</th></tr></thead><tbody>
-<tr th:each="company : ${companies}"><td th:text="${company.name}"></td><td th:text="${company.address}"></td><td th:text="${company.contactEmail}"></td><td><a th:href="@{/admin/companies/{id}/edit(id=${company.id})}">Modifier</a><form th:action="@{/admin/companies/{id}/delete(id=${company.id})}" method="post"><button type="submit">Supprimer</button></form></td></tr>
-</tbody></table></main></body></html>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand"><span class="brand-mark">GS</span>
+                <div class="brand-text"><strong>Gestion stages</strong><small>Portail universitaire</small></div>
+            </div>
+            <nav class="nav-list"><a class="nav-link" th:href="@{/}"><span
+                        class="nav-icon">01</span><span>Accueil</span></a><a class="nav-link"
+                    th:href="@{/admin/students}"><span class="nav-icon">02</span><span>Étudiants</span></a><a
+                    class="nav-link" th:href="@{/admin/teachers}"><span
+                        class="nav-icon">03</span><span>Enseignants</span></a><a class="nav-link active"
+                    th:href="@{/admin/companies}"><span class="nav-icon">04</span><span>Entreprises</span></a><a
+                    class="nav-link" th:href="@{/admin/internships}"><span
+                        class="nav-icon">05</span><span>Stages</span></a><a class="nav-link" href="/suivi.html"><span
+                        class="nav-icon">06</span><span>Suivi</span></a></nav>
+        </aside>
+        <div class="app-main">
+            <header class="topbar">
+                <div><span class="topbar-kicker">Administration</span><span class="topbar-title">Partenaires
+                        d'accueil</span></div><span class="status-pill"><span class="status-dot"></span>Application
+                    active</span>
+            </header>
+            <main class="content">
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">Répertoire</p>
+                        <h1>Entreprises</h1>
+                        <p>Centralisez les entreprises, adresses et contacts d'accueil.</p>
+                    </div><a class="btn btn-primary" th:href="@{/admin/companies/new}">+ Ajouter une entreprise</a>
+                </div>
+                <p class="notice" th:if="${successMessage}" th:text="${successMessage}"></p>
+                <p class="notice notice-error" th:if="${errorMessage}" th:text="${errorMessage}" role="alert"></p>
+                <section class="panel">
+                    <div class="panel-header">
+                        <h2>Liste des entreprises</h2><span class="badge"
+                            th:text="${companies.size()} + ' partenaire(s)'">0 partenaires</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Entreprise</th>
+                                    <th>Adresse</th>
+                                    <th>Contact</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${#lists.isEmpty(companies)}">
+                                    <td colspan="4">
+                                        <div class="empty">
+                                            <div><strong>Aucune entreprise</strong><span>Ajoutez un partenaire
+                                                    d'accueil.</span></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr th:each="company : ${companies}">
+                                    <td>
+                                        <div class="person"><span class="avatar"
+                                                th:text="${#strings.substring(company.name,0,1)}">E</span><strong
+                                                th:text="${company.name}"></strong></div>
+                                    </td>
+                                    <td th:text="${company.address != null ? company.address : 'Non renseignée'}"></td>
+                                    <td
+                                        th:text="${company.contactEmail != null ? company.contactEmail : 'Non renseigné'}">
+                                    </td>
+                                    <td>
+                                        <div class="actions"><a class="btn btn-outline btn-sm"
+                                                th:href="@{/admin/companies/{id}/edit(id=${company.id})}">Modifier</a>
+                                            <form class="inline-form"
+                                                th:action="@{/admin/companies/{id}/delete(id=${company.id})}"
+                                                method="post"><button class="btn btn-danger btn-sm"
+                                                    type="submit">Supprimer</button></form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+</body>
+
+</html>
